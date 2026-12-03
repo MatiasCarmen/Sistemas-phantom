@@ -114,3 +114,8 @@ El backend expone un modelo estrella (tablas de hechos y dimensiones planas en J
   * Exportación de comprobantes PDF (`frontend/src/lib/pdfGenerator.ts`) y experiencia de usuario.
 * **Christian (`backend/`):**
   * Endpoints REST en `backend/src/routes.ts`, endpoints BI en `backend/src/biRoutes.ts`, seguridad JWT/scrypt en `backend/src/security.ts`, lógica de Kardex en `backend/src/dataStore.ts`, conexión MongoDB en `backend/src/mongo.ts` y auditoría en `backend/src/audit.ts`.
+
+
+## Continuidad de MongoDB
+
+Consulta el [informe de continuidad](reports/continuidad/INFORME.md), el [plan de recuperación](reports/continuidad/RECUPERACION.md) y el [guion del ensayo](reports/continuidad/DEMOSTRACION.md).

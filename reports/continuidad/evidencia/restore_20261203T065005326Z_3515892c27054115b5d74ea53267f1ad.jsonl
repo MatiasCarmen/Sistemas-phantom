@@ -1,0 +1,3 @@
+{"utc":"2026-12-03T06:50:05.3736474Z","event":"restore_started","backup":"backup_phantom_lab_2303d8446378_20261203T064940619Z_4d376a00bf7d4048b602172678acc22e","targetDatabase":"phantom_recovery_2303d8446378"}
+{"utc":"2026-12-03T06:50:06.8692340Z","event":"checksums_verified","encryptedSha256":"6dcaddd5d71f4f4c75280013e71d2072a79acb53e4cb44980b5b9c33b56c3811","archiveSha256":"5642db5809aba9371b4efbd06fb85366b4bf136e71771a6cb9ae36301b71cc22"}
+{"utc":"2026-12-03T06:50:08.9120952Z","event":"restore_failed","stage":"target_empty","elapsedMs":3546}

@@ -11,3 +11,4 @@ backend/.env
 .DS_Store
 backend/atlas-credentials.env
 backend/data/
+.continuidad/
