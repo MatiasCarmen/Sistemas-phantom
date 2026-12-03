@@ -1,5 +1,7 @@
 import { randomBytes } from 'crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { 
+  AuditLogEvent,
   Product, 
   Category, 
   Supplier, 
@@ -33,7 +35,8 @@ import {
   initialCompanySettings,
   initialUsers
 } from './initialData';
-import { closeMongoConnection, loadDatabaseSnapshot, saveDatabaseSnapshot } from './mongo';
+import { closeMongoConnection, loadDatabaseSnapshot, MongoSnapshotConflictError, saveDatabaseSnapshot } from './mongo';
+import { logger } from './monitoring/logger';
 import { hashPassword, verifyPassword, revokeUserSessions, revokeAllSessions } from './security';
 import { ROLE_LABELS, userValidationError } from '../../shared/userValidation';
 
@@ -64,11 +67,64 @@ export interface DatabaseSchema {
 const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString('hex'));
 
 class DataStore {
-  private data: DatabaseSchema;
+  private committedData: DatabaseSchema;
+  private persistenceRevision: string | null = null;
   private persistenceQueue: Promise<void> = Promise.resolve();
+  private readonly mutation = new AsyncLocalStorage<{
+    data: DatabaseSchema;
+    changed: boolean;
+    effects: Array<() => void>;
+  }>();
 
   constructor() {
-    this.data = this.getDefaultSchema();
+    this.committedData = this.getDefaultSchema();
+  }
+
+  private get data(): DatabaseSchema {
+    return this.mutation.getStore()?.data ?? this.committedData;
+  }
+
+  private set data(data: DatabaseSchema) {
+    const pending = this.mutation.getStore();
+    if (pending) pending.data = data;
+    else this.committedData = data;
+  }
+
+  afterCommit(effect: () => void): void {
+    const pending = this.mutation.getStore();
+    if (pending) pending.effects.push(effect);
+    else effect();
+  }
+
+  runMutation<T>(action: (before: DatabaseSchema) => Promise<{
+    result: T;
+    commit: boolean;
+    auditEvents: AuditLogEvent[];
+  }>): Promise<T> {
+    const execution = this.persistenceQueue.then(async () => {
+      const before = this.committedData;
+      const pending = { data: structuredClone(before), changed: false, effects: [] as Array<() => void> };
+      const outcome = await this.mutation.run(pending, () => action(before));
+      if (outcome.commit && pending.changed) {
+        try {
+          this.persistenceRevision = await saveDatabaseSnapshot(pending.data, this.persistenceRevision, outcome.auditEvents);
+        } catch (error) {
+          if (error instanceof MongoSnapshotConflictError) {
+            const latest = await loadDatabaseSnapshot();
+            if (latest) {
+              this.committedData = latest.data;
+              this.persistenceRevision = latest.revision;
+            }
+          }
+          throw error;
+        }
+        this.committedData = pending.data;
+      }
+      if (outcome.commit) for (const effect of pending.effects) effect();
+      return outcome.result;
+    });
+    this.persistenceQueue = execution.then(() => undefined, () => undefined);
+    return execution;
   }
 
   private getDefaultSchema(): DatabaseSchema {
@@ -129,7 +185,9 @@ class DataStore {
   }
 
   async initialize(): Promise<void> {
-    const snapshot = await loadDatabaseSnapshot();
+    const stored = await loadDatabaseSnapshot();
+    this.persistenceRevision = stored?.revision ?? null;
+    const snapshot = stored?.data ?? null;
     const loadedFromMongo = Boolean(snapshot && Array.isArray(snapshot.products));
 
     if (loadedFromMongo && snapshot) {
@@ -179,7 +237,7 @@ class DataStore {
     this.normalizeQuoteNumbering();
     this.data.lastUpdated = new Date().toISOString();
     const initialSnapshot = JSON.parse(JSON.stringify(this.data)) as DatabaseSchema;
-    await saveDatabaseSnapshot(initialSnapshot);
+    this.persistenceRevision = await saveDatabaseSnapshot(initialSnapshot, this.persistenceRevision);
     await this.flushPersistence();
   }
 
@@ -352,12 +410,17 @@ class DataStore {
 
   private persistToMongo() {
     this.data.lastUpdated = new Date().toISOString();
-    const snapshot = JSON.parse(JSON.stringify(this.data)) as DatabaseSchema;
-    this.persistenceQueue = this.persistenceQueue
-      .then(() => saveDatabaseSnapshot(snapshot))
-      .catch((err) => {
-        console.error('[DataStore] Failed to persist snapshot to MongoDB:', err);
-      });
+    const pending = this.mutation.getStore();
+    if (pending) {
+      pending.changed = true;
+      return;
+    }
+    const snapshot = structuredClone(this.data);
+    this.persistenceQueue = this.persistenceQueue.then(async () => {
+      this.persistenceRevision = await saveDatabaseSnapshot(snapshot, this.persistenceRevision);
+    }).catch(() => {
+      logger.error('db.mongo.persistence_failed', { metadata: { reason: 'snapshot_write_failed' } });
+    });
   }
 
   // --- PURCHASE ORDERS ---
@@ -398,6 +461,14 @@ class DataStore {
   receivePurchaseOrder(id: string, receivedBy: string, receptionItems?: Array<{ productId: string; sellingPrice?: number; minStock?: number; location?: string }>): PurchaseOrder | null {
     const order = this.data.purchaseOrders.find(item => item.id === id);
     if (!order || order.status === 'RECEIVED' || order.status === 'CANCELLED') return null;
+    for (const item of order.items) {
+      if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0 ||
+          !Number.isFinite(item.unitCost) || item.unitCost < 0 ||
+          !Number.isFinite(item.taxRate) || item.taxRate < 0 || item.taxRate > 100 ||
+          !this.getProductById(item.productId)) {
+        throw new TransactionValidationError('La orden contiene productos o cantidades inválidas');
+      }
+    }
 
     for (const item of order.items) {
       const product = this.getProductById(item.productId);
@@ -979,19 +1050,6 @@ class DataStore {
     }
 
     const calculation = this.calculateTransaction(quote.items);
-    for (const item of calculation.items) {
-      const product = this.getProductById(item.productId);
-      if (!product) {
-        throw new TransactionValidationError(`Producto no encontrado: ${item.productId}`);
-      }
-      const availableStock = options?.storeId && options.storeId !== 'main-warehouse'
-        ? this.data.storeStock.find(entry => entry.storeId === options.storeId && entry.productId === item.productId)?.quantity || 0
-        : product.stock;
-      if (availableStock < item.quantity) {
-        throw new TransactionValidationError(`Stock insuficiente para ${product.name}. Stock disponible: ${availableStock}, solicitado: ${item.quantity}`);
-      }
-    }
-
     const saleItems = calculation.items.map(item => ({
       ...item,
       id: `sitem-${Date.now()}-${Math.floor(Math.random() * 1000)}`
@@ -1116,6 +1174,29 @@ class DataStore {
     return this.data.sales.find(s => s.id === id);
   }
 
+  private validateSaleStock(items: SaleItem[], storeId?: string): void {
+    const quantities = new Map<string, number>();
+    for (const item of items) {
+      if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
+        throw new TransactionValidationError('Cantidad de venta inválida');
+      }
+      const total = (quantities.get(item.productId) ?? 0) + item.quantity;
+      if (!Number.isSafeInteger(total)) throw new TransactionValidationError('Cantidad de venta inválida');
+      quantities.set(item.productId, total);
+    }
+
+    for (const [productId, quantity] of quantities) {
+      const product = this.getProductById(productId);
+      if (!product) throw new TransactionValidationError('Uno de los productos no existe en el catálogo');
+      const available = storeId && storeId !== 'main-warehouse'
+        ? this.data.storeStock.find(stock => stock.storeId === storeId && stock.productId === productId)?.quantity ?? 0
+        : product.stock;
+      if (available < quantity) {
+        throw new TransactionValidationError(`Stock insuficiente para ${product.name}. Stock disponible: ${available}, solicitado: ${quantity}`);
+      }
+    }
+  }
+
   addSale(saleData: Omit<Sale, 'id' | 'saleNumber' | 'createdAt' | 'updatedAt'> & { id?: string; saleNumber?: string }): Sale {
     const store = saleData.storeId
       ? this.data.stores.find(candidate => candidate.id === saleData.storeId && candidate.status === 'ACTIVE')
@@ -1123,6 +1204,7 @@ class DataStore {
     if (saleData.storeId && !store) {
       throw new TransactionValidationError('La tienda seleccionada no existe o está inactiva');
     }
+    this.validateSaleStock(saleData.items, saleData.storeId);
     const storeNumber = getStoreSeriesNumber(store);
     const saleNumber = getNextSaleNumber(
       this.data.sales,
@@ -1149,7 +1231,7 @@ class DataStore {
           ? this.data.storeStock.find(entry => entry.storeId === newSale.storeId && entry.productId === product.id)
           : undefined;
         const prevStock = stockEntry?.quantity ?? product.stock;
-        const newStock = Math.max(0, prevStock - item.quantity);
+        const newStock = prevStock - item.quantity;
 
         if (stockEntry) {
           stockEntry.quantity = newStock;
@@ -1465,7 +1547,7 @@ class DataStore {
     this.assertUniqueUser(next.username, next.email, id);
     this.assertAdminRemains(id, next);
     if (updates.password !== undefined || next.role !== existing.role || next.status !== existing.status ||
-        JSON.stringify(next.permissions) !== JSON.stringify(existing.permissions)) revokeUserSessions(id);
+        JSON.stringify(next.permissions) !== JSON.stringify(existing.permissions)) this.afterCommit(() => revokeUserSessions(id));
     this.data.users[index] = next;
     this.persistToMongo();
     const { password, ...safeUser } = next;
@@ -1476,7 +1558,7 @@ class DataStore {
     const index = this.data.users.findIndex(user => user.id === id);
     if (index === -1) return false;
     this.assertAdminRemains(id);
-    revokeUserSessions(id);
+    this.afterCommit(() => revokeUserSessions(id));
     this.data.users.splice(index, 1);
     this.persistToMongo();
     return true;
@@ -1488,7 +1570,7 @@ class DataStore {
   }
 
   resetDemoData(): DatabaseSchema {
-    revokeAllSessions();
+    this.afterCommit(revokeAllSessions);
     this.data = this.getDefaultSchema();
     this.persistToMongo();
     return this.data;

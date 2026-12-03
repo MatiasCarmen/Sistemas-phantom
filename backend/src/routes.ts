@@ -1,7 +1,7 @@
 import { Router, Request, Response, type NextFunction } from 'express';
 import { db, TransactionValidationError, type DatabaseSchema } from './dataStore';
 import { buildAuditEvents } from './audit';
-import { getMongoStatus, loadAuditEvents, pingMongoDatabase, saveAuditEvents } from './mongo';
+import { getMongoStatus, loadAuditEvents, MongoSnapshotConflictError, pingMongoDatabase } from './mongo';
 import { signAuthToken, verifyAuthToken, revokeAuthToken } from './security';
 import { getLoggerConfig, logger, readOperationalLogs, type LogLevel } from './monitoring/logger';
 import {
@@ -200,43 +200,64 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 router.use((req: Request, res: Response, next: NextFunction) => {
-  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) || req.path.startsWith('/auth/')) {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) ||
+      req.path === '/auth/logout' || req.path === '/uploads/product-image') {
     next();
     return;
   }
 
-  const before = JSON.parse(JSON.stringify(db.exportDatabase())) as DatabaseSchema;
-  const user = getAuthenticatedUser(req);
+  const isLogin = req.path === '/auth/login';
   const originalJson = res.json.bind(res);
-  let responseSent = false;
-
-  res.json = ((body: unknown) => {
-    if (responseSent || res.statusCode >= 400) {
-      return originalJson(body);
-    }
-    responseSent = true;
-
-    const after = JSON.parse(JSON.stringify(db.exportDatabase())) as DatabaseSchema;
-    const events = buildAuditEvents(before, after, {
-      id: user?.id || 'unknown',
-      name: user?.name || 'Usuario no identificado'
-    }, {
-      method: req.method,
-      path: req.originalUrl,
-      ip: req.ip || 'unknown'
+  let issuedToken: string | undefined;
+  void db.runMutation(async before => {
+    if (res.destroyed) throw new Error('La solicitud fue cancelada');
+    const actor = getAuthenticatedUser(req);
+    const reply = await new Promise<{ status: number; body: unknown }>((resolve, reject) => {
+      const disconnected = () => reject(new Error('La solicitud fue cancelada'));
+      res.once('close', disconnected);
+      res.json = (body: unknown) => {
+        res.removeListener('close', disconnected);
+        resolve({ status: res.statusCode, body });
+        return res;
+      };
+      if (isLogin) next();
+      else authenticate(req, res, next);
     });
-
-    if (!events.length) {
-      return originalJson(body);
+    if (isLogin && reply.body && typeof reply.body === 'object' && 'token' in reply.body &&
+        typeof reply.body.token === 'string') issuedToken = reply.body.token;
+    const commit = reply.status < 400;
+    const auditEvents = commit && !isLogin
+      ? buildAuditEvents(before, db.exportDatabase(), {
+        id: actor?.id || 'unknown',
+        name: actor?.name || 'Usuario no identificado',
+      }, { method: req.method, path: req.path, ip: req.ip || 'unknown' })
+      : [];
+    return { result: reply, commit, auditEvents };
+  }).then(reply => {
+    if (!res.destroyed) {
+      res.status(reply.status);
+      originalJson(reply.body);
     }
-
-    void saveAuditEvents(events)
-      .catch((error) => console.error('[Audit] No se pudieron guardar los eventos:', error))
-      .finally(() => originalJson(body));
-    return res;
-  }) as Response['json'];
-
-  next();
+  }).catch(error => {
+    if (issuedToken) revokeAuthToken('Bearer ' + issuedToken);
+    const conflict = error instanceof MongoSnapshotConflictError;
+    logger.error('db.mongo.persistence_failed', {
+      requestId: getRequestId(req),
+      method: req.method,
+      path: req.path,
+      statusCode: conflict ? 409 : 503,
+      metadata: { reason: conflict ? 'snapshot_conflict' : 'snapshot_write_failed' },
+    });
+    if (!res.destroyed) {
+      res.status(conflict ? 409 : 503);
+      originalJson({
+        success: false,
+        error: conflict
+          ? 'Otra operación cambió los datos. Revise el estado e intente nuevamente.'
+          : 'No se pudo confirmar la operación en MongoDB. Revise el estado antes de reintentar.',
+      });
+    }
+  });
 });
 
 router.use('/users', requireAdmin);
@@ -564,14 +585,14 @@ router.post('/products/adjust-stock', requirePermission('canManageInventory'), (
       return res.status(404).json({ success: false, error: 'Producto no encontrado' });
     }
 
-    recordBusinessOperation('stock_adjusted');
-    logger.info('ops.stock.adjusted', {
+    db.afterCommit(() => recordBusinessOperation('stock_adjusted'));
+    db.afterCommit(() => logger.info('ops.stock.adjusted', {
       requestId: getRequestId(req),
       method: req.method,
       path: '/api/products/adjust-stock',
       statusCode: 200,
       metadata: { productId, locationId: locationId || 'main-warehouse' },
-    });
+    }));
 
     res.json({ success: true, data: result });
   } catch (error: any) {
@@ -615,14 +636,14 @@ router.post('/stock-transfers', requirePermission('canManageInventory'), (req: R
     transfers.push(transfer);
   }
   if (transfers.length === 0) return res.status(400).json({ success: false, error: 'Indique al menos un producto y una cantidad válida' });
-  recordBusinessOperation('transfer_created');
-  logger.info('ops.transfer.created', {
+  db.afterCommit(() => recordBusinessOperation('transfer_created'));
+  db.afterCommit(() => logger.info('ops.transfer.created', {
     requestId: getRequestId(req),
     method: req.method,
     path: '/api/stock-transfers',
     statusCode: 201,
     metadata: { guideNumber, toStoreId: req.body.toStoreId, itemCount: transfers.length },
-  });
+  }));
   res.status(201).json({ success: true, data: transfers });
 });
 
@@ -644,14 +665,23 @@ router.post('/purchase-orders', requirePermission('canManageInventory'), (req: R
     let subtotal = 0;
     let taxTotal = 0;
     const normalizedItems = items.map((item: any) => {
+      if (!item || typeof item !== 'object') throw new TransactionValidationError('Producto de compra inválido');
       const product = db.getProductById(item.productId);
       if (!product) throw new Error('Uno de los productos seleccionados no existe');
-      const quantity = Number(item.quantity);
-      const unitCost = Number(item.unitCost ?? product.costPrice);
-      const taxRate = Number(item.taxRate ?? product.taxRate ?? 18);
-      if (quantity <= 0 || unitCost < 0) throw new Error('Cantidad o costo inválido');
+      const quantity = typeof item.quantity === 'number' || typeof item.quantity === 'string'
+        ? Number(item.quantity) : Number.NaN;
+      const rawCost = item.unitCost === undefined ? product.costPrice : item.unitCost;
+      const rawTax = item.taxRate === undefined ? product.taxRate ?? 18 : item.taxRate;
+      const unitCost = typeof rawCost === 'number' || typeof rawCost === 'string' ? Number(rawCost) : Number.NaN;
+      const taxRate = typeof rawTax === 'number' || typeof rawTax === 'string' ? Number(rawTax) : Number.NaN;
+      if (!Number.isSafeInteger(quantity) || quantity <= 0 ||
+          !Number.isFinite(unitCost) || unitCost < 0 ||
+          !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) {
+        throw new TransactionValidationError('Cantidad entera positiva, costo e impuesto válidos son obligatorios');
+      }
       const itemSubtotal = Number((quantity * unitCost).toFixed(2));
       const itemTax = Number((itemSubtotal * taxRate / 100).toFixed(2));
+      if (!Number.isFinite(itemSubtotal + itemTax)) throw new TransactionValidationError('Importe de compra inválido');
       subtotal += itemSubtotal;
       taxTotal += itemTax;
       return {
@@ -706,16 +736,22 @@ router.put('/purchase-orders/:id', requirePermission('canManageInventory'), (req
 
 router.post('/purchase-orders/:id/receive', requirePermission('canManageInventory'), (req: Request, res: Response) => {
   const receptionItems = Array.isArray(req.body.items) ? req.body.items : undefined;
-  const order = db.receivePurchaseOrder(req.params.id, getAuthenticatedUser(req)?.name || 'Usuario Almacén', receptionItems);
+  let order;
+  try {
+    order = db.receivePurchaseOrder(req.params.id, getAuthenticatedUser(req)?.name || 'Usuario Almacén', receptionItems);
+  } catch (error) {
+    if (!(error instanceof TransactionValidationError)) throw error;
+    return res.status(400).json({ success: false, error: error.message });
+  }
   if (!order) return res.status(400).json({ success: false, error: 'La orden ya fue recibida, cancelada o no existe' });
-  recordBusinessOperation('po_received');
-  logger.info('ops.purchase_order.received', {
+  db.afterCommit(() => recordBusinessOperation('po_received'));
+  db.afterCommit(() => logger.info('ops.purchase_order.received', {
     requestId: getRequestId(req),
     method: req.method,
     path: `/api/purchase-orders/${req.params.id}/receive`,
     statusCode: 200,
     metadata: { orderId: order.id, orderNumber: order.orderNumber },
-  });
+  }));
   res.json({ success: true, data: order });
 });
 
@@ -1046,14 +1082,14 @@ router.post('/quotes/:id/convert-to-sale', requirePermission('canManageQuotes'),
       return res.status(404).json({ success: false, error: 'Cotización no encontrada o no se pudo convertir' });
     }
 
-    recordBusinessOperation('sale_created');
-    logger.info('ops.quote.converted_to_sale', {
+    db.afterCommit(() => recordBusinessOperation('sale_created'));
+    db.afterCommit(() => logger.info('ops.quote.converted_to_sale', {
       requestId: getRequestId(req),
       method: req.method,
       path: `/api/quotes/${req.params.id}/convert-to-sale`,
       statusCode: 200,
       metadata: { quoteId: req.params.id },
-    });
+    }));
 
     res.json({ success: true, data: result });
   } catch (error: any) {
@@ -1161,23 +1197,6 @@ router.post('/sales', requirePermission('canManageSales'), (req: Request, res: R
       throw error;
     }
 
-    // Verify stock availability
-    for (const item of calculation.items) {
-      const prod = db.getProductById(item.productId);
-      if (!prod) {
-        return res.status(400).json({ success: false, error: `El producto ${item.name} (${item.sku}) no existe en el catálogo.` });
-      }
-      const availableStock = storeId && storeId !== 'main-warehouse'
-        ? db.getStoreStock().find(stock => stock.storeId === storeId && stock.productId === item.productId)?.quantity || 0
-        : prod.stock;
-      if (availableStock < item.quantity) {
-        return res.status(400).json({ 
-          success: false, 
-          error: `Stock insuficiente para ${prod.name}. Stock disponible: ${availableStock}, Solicitado: ${item.quantity}`
-        });
-      }
-    }
-
     const requestedPaymentStatus = paymentStatus || 'PAID';
     const requestedPaidAmount = paymentStatus === undefined && paidAmount === undefined
       ? calculation.total
@@ -1216,8 +1235,8 @@ router.post('/sales', requirePermission('canManageSales'), (req: Request, res: R
       status: 'COMPLETED'
     });
 
-    recordBusinessOperation('sale_created');
-    logger.info('ops.sale.created', {
+    db.afterCommit(() => recordBusinessOperation('sale_created'));
+    db.afterCommit(() => logger.info('ops.sale.created', {
       requestId: getRequestId(req),
       method: req.method,
       path: '/api/sales',
@@ -1228,7 +1247,7 @@ router.post('/sales', requirePermission('canManageSales'), (req: Request, res: R
         storeId: newSale.storeId || 'main-warehouse',
         total: newSale.total,
       },
-    });
+    }));
 
     res.status(201).json({ success: true, data: newSale });
   } catch (error: any) {
@@ -1251,14 +1270,14 @@ router.post('/sales/:id/cancel', requirePermission('canManageSales'), requirePer
       return res.status(404).json({ success: false, error: 'Venta no encontrada o ya se encuentra anulada' });
     }
 
-    recordBusinessOperation('sale_cancelled');
-    logger.warn('ops.sale.cancelled', {
+    db.afterCommit(() => recordBusinessOperation('sale_cancelled'));
+    db.afterCommit(() => logger.warn('ops.sale.cancelled', {
       requestId: getRequestId(req),
       method: req.method,
       path: `/api/sales/${req.params.id}/cancel`,
       statusCode: 200,
       metadata: { saleId: cancelled.id, saleNumber: cancelled.saleNumber },
-    });
+    }));
 
     res.json({ success: true, data: cancelled, message: 'Venta anulada y stock devuelto exitosamente al inventario' });
   } catch (error: any) {
@@ -1327,14 +1346,15 @@ router.post('/auth/login', (req: Request, res: Response) => {
       role: authResult.user.role
     });
     recordAuthEvent('success', requestId);
-    logger.info('auth.login.success', {
+    const loggedInUser = authResult.user;
+    db.afterCommit(() => logger.info('auth.login.success', {
       requestId,
       method: req.method,
       path: '/api/auth/login',
       statusCode: 200,
       message: 'Inicio de sesión exitoso',
-      metadata: { userId: authResult.user.id, role: authResult.user.role },
-    });
+      metadata: { userId: loggedInUser.id, role: loggedInUser.role },
+    }));
     res.json({
       success: true,
       token,
@@ -1392,14 +1412,14 @@ router.get('/users', requirePermission('canManageUsers'), (req: Request, res: Re
 router.post('/users', requirePermission('canManageUsers'), (req: Request, res: Response) => {
   try {
     const newUser = db.addUser(req.body);
-    recordBusinessOperation('user_change');
-    logger.info('ops.user.created', {
+    db.afterCommit(() => recordBusinessOperation('user_change'));
+    db.afterCommit(() => logger.info('ops.user.created', {
       requestId: getRequestId(req),
       method: req.method,
       path: '/api/users',
       statusCode: 201,
       metadata: { userId: newUser.id, role: newUser.role },
-    });
+    }));
 
     res.status(201).json({ success: true, data: newUser, message: 'Usuario colaborador creado con éxito' });
   } catch (error: any) {

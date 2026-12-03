@@ -1,5 +1,6 @@
 import 'dotenv/config';
-import { MongoClient, type Document } from 'mongodb';
+import { randomUUID } from 'node:crypto';
+import { MongoClient, MongoError, type ClientSession, type Db, type Document } from 'mongodb';
 import type { DatabaseSchema } from './dataStore';
 import type { AuditLogEvent } from './types';
 import { logger } from './monitoring/logger';
@@ -112,14 +113,24 @@ async function getMongoDatabase() {
   return connectedClient.db(getConfiguredDatabaseName());
 }
 
-export async function loadDatabaseSnapshot(): Promise<DatabaseSchema | null> {
+async function readSnapshotRevision(database: Db, session?: ClientSession): Promise<string | null> {
+  const metadata = await database.collection<MongoRecord>('system_state')
+    .findOne({ _id: 'primary' }, { projection: { writeRevision: 1 }, session });
+  return typeof metadata?.writeRevision === 'string' ? metadata.writeRevision : null;
+}
+
+export class MongoSnapshotConflictError extends Error {}
+
+export async function loadDatabaseSnapshot(): Promise<{ data: DatabaseSchema; revision: string | null } | null> {
   try {
     const database = await getMongoDatabase();
+    const revision = await readSnapshotRevision(database);
     const legacySnapshot = await database
       .collection<{ _id: string; data: DatabaseSchema }>('erp_state')
       .findOne({ _id: 'primary' });
     if (legacySnapshot?.data) {
-      return legacySnapshot.data;
+      if (revision !== await readSnapshotRevision(database)) throw new MongoSnapshotConflictError('El estado cambió al cargar MongoDB');
+      return { data: legacySnapshot.data, revision };
     }
 
     const [
@@ -154,6 +165,11 @@ export async function loadDatabaseSnapshot(): Promise<DatabaseSchema | null> {
       database.collection<MongoRecord>('system_state').findOne({ _id: 'primary' }),
     ]);
 
+    const currentRevision = typeof metadata?.writeRevision === 'string' ? metadata.writeRevision : null;
+    if (revision !== currentRevision || revision !== await readSnapshotRevision(database)) {
+      throw new MongoSnapshotConflictError('El estado cambió al cargar MongoDB');
+    }
+
     if (
       !products.length &&
       !categories.length &&
@@ -170,7 +186,7 @@ export async function loadDatabaseSnapshot(): Promise<DatabaseSchema | null> {
     }
 
     const removeMongoId = (records: MongoRecord[]) => records.map(({ _id, ...record }) => record);
-    return {
+    const data: DatabaseSchema = {
       products: removeMongoId(products) as unknown as DatabaseSchema['products'],
       categories: removeMongoId(categories) as unknown as DatabaseSchema['categories'],
       suppliers: removeMongoId(suppliers) as unknown as DatabaseSchema['suppliers'],
@@ -186,6 +202,7 @@ export async function loadDatabaseSnapshot(): Promise<DatabaseSchema | null> {
       settings: settings?.value as DatabaseSchema['settings'],
       lastUpdated: String(metadata?.lastUpdated || new Date().toISOString()),
     };
+    return { data, revision };
   } catch (error) {
     throw new Error(
       `No se pudo conectar o cargar datos desde MongoDB: ${error instanceof Error ? error.message : String(error)}`
@@ -193,91 +210,79 @@ export async function loadDatabaseSnapshot(): Promise<DatabaseSchema | null> {
   }
 }
 
-export async function saveDatabaseSnapshot(data: DatabaseSchema): Promise<void> {
-  try {
-    const database = await getMongoDatabase();
-    const saveCollection = async <T extends { id: string }>(name: string, records: T[]) => {
-      const collection = database.collection<MongoRecord>(name);
-      if (records.length) {
-        await collection.bulkWrite(
-          records.map((record) => ({
-            replaceOne: {
-              filter: { _id: record.id },
-              replacement: { ...record, _id: record.id } as unknown as MongoRecord,
-              upsert: true,
-            },
-          }))
-        );
-      }
-      await collection.deleteMany({ _id: { $nin: records.map((record) => record.id) } });
-    };
-
-    const storeStockCollection = database.collection<MongoRecord>('store_stock');
-    const storeStockRecords = data.storeStock.map((stock) => {
-      const recordId = `${stock.storeId}::${stock.productId}`;
-      return { ...stock, _id: recordId } as unknown as MongoRecord;
-    });
-    if (storeStockRecords.length) {
-      await storeStockCollection.bulkWrite(
-        storeStockRecords.map((record) => ({
+async function writeDatabaseSnapshot(
+  database: Db, data: DatabaseSchema, revision: string, session: ClientSession
+): Promise<void> {
+  const collections = [
+    ['products', data.products],
+    ['categories', data.categories],
+    ['suppliers', data.suppliers],
+    ['customers', data.customers],
+    ['inventory_movements', data.inventoryMovements],
+    ['quotes', data.quotes],
+    ['sales', data.sales],
+    ['users', data.users],
+    ['stores', data.stores],
+    ['stock_transfers', data.stockTransfers],
+    ['purchase_orders', data.purchaseOrders || []],
+    ['store_stock', data.storeStock.map(stock => ({ ...stock, id: stock.storeId + '::' + stock.productId }))],
+  ] as const;
+  for (const [name, records] of collections) {
+    const collection = database.collection<MongoRecord>(name);
+    if (records.length) {
+      await collection.bulkWrite(records.map(record => {
+        const { id, ...fields } = record;
+        return {
           replaceOne: {
-            filter: { _id: record._id },
-            replacement: record,
+            filter: { _id: id },
+            replacement: { ...fields, ...(name === 'store_stock' ? {} : { id }), _id: id },
             upsert: true,
           },
-        }))
-      );
+        };
+      }), { session });
     }
-    await storeStockCollection.deleteMany({ _id: { $nin: storeStockRecords.map((record) => record._id) } });
-
-    await Promise.all([
-      saveCollection('products', data.products),
-      saveCollection('categories', data.categories),
-      saveCollection('suppliers', data.suppliers),
-      saveCollection('customers', data.customers),
-      saveCollection('inventory_movements', data.inventoryMovements),
-      saveCollection('quotes', data.quotes),
-      saveCollection('sales', data.sales),
-      saveCollection('users', data.users),
-      saveCollection('stores', data.stores),
-      saveCollection('stock_transfers', data.stockTransfers),
-      saveCollection('purchase_orders', data.purchaseOrders || []),
-      database
-        .collection<MongoRecord>('company_settings')
-        .replaceOne({ _id: 'primary' }, { _id: 'primary', value: data.settings }, { upsert: true }),
-      database
-        .collection<MongoRecord>('system_state')
-        .replaceOne({ _id: 'primary' }, { _id: 'primary', lastUpdated: data.lastUpdated }, { upsert: true }),
-    ]);
-
-    await database.collection<MongoRecord>('erp_state').deleteOne({ _id: 'primary' });
-  } catch (error) {
-    throw new Error(
-      `No se pudo persistir en MongoDB: ${error instanceof Error ? error.message : String(error)}`
-    );
+    await collection.deleteMany({ _id: { $nin: records.map(record => record.id) } }, { session });
   }
+  await database.collection<MongoRecord>('company_settings')
+    .replaceOne({ _id: 'primary' }, { _id: 'primary', value: data.settings }, { upsert: true, session });
+  await database.collection<MongoRecord>('system_state')
+    .replaceOne({ _id: 'primary' }, { _id: 'primary', lastUpdated: data.lastUpdated, writeRevision: revision }, { upsert: true, session });
+  await database.collection<MongoRecord>('erp_state').deleteOne({ _id: 'primary' }, { session });
 }
 
-export async function saveAuditEvents(events: AuditLogEvent[]): Promise<void> {
-  if (!events.length) {
-    return;
-  }
-
+export async function saveDatabaseSnapshot(
+  data: DatabaseSchema, expectedRevision: string | null, events: AuditLogEvent[] = []
+): Promise<string> {
   const database = await getMongoDatabase();
-  const collection = database.collection<MongoRecord>('audit_logs');
-  if (!auditIndexesReady) {
-    auditIndexesReady = Promise.all([
-      collection.createIndex({ occurredAt: -1 }),
-      collection.createIndex({ entity: 1, occurredAt: -1 }),
-    ])
-      .then(() => undefined)
-      .catch((error) => {
+  const revision = randomUUID();
+  const auditCollection = database.collection<MongoRecord>('audit_logs');
+  if (events.length) {
+    if (!auditIndexesReady) {
+      auditIndexesReady = Promise.all([
+        auditCollection.createIndex({ occurredAt: -1 }),
+        auditCollection.createIndex({ entity: 1, occurredAt: -1 }),
+      ]).then(() => undefined).catch(error => {
         auditIndexesReady = undefined;
         throw error;
       });
+    }
+    await auditIndexesReady;
   }
-  await auditIndexesReady;
-  await collection.insertMany(events.map((event) => ({ ...event, _id: event.id })));
+  try {
+    await getMongoClient().withSession(session => session.withTransaction(async () => {
+      if (expectedRevision !== await readSnapshotRevision(database, session)) {
+        throw new MongoSnapshotConflictError('Otra operación ya modificó la base de datos.');
+      }
+      await writeDatabaseSnapshot(database, data, revision, session);
+      if (events.length) {
+        await auditCollection.insertMany(events.map(event => ({ ...event, _id: event.id })), { session });
+      }
+    }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, timeoutMS: 10000 }));
+  } catch (error) {
+    if (!(error instanceof MongoError) || !error.hasErrorLabel('UnknownTransactionCommitResult') ||
+        await readSnapshotRevision(database) !== revision) throw error;
+  }
+  return revision;
 }
 
 export async function loadAuditEvents(options: {
