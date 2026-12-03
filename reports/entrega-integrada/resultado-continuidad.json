@@ -1,0 +1,114 @@
+{
+  "run": "2f8dd1a97cb2",
+  "mongoServerVersion": "9.0.4",
+  "sourceDatabase": "phantom_lab_2f8dd1a97cb2",
+  "targetDatabase": "phantom_recovery_2f8dd1a97cb2",
+  "sourcePort": 37117,
+  "recoveryPort": 37118,
+  "httpPort": 33110,
+  "beforeHttp": {
+    "utc": "2026-12-03T16:27:20.476Z",
+    "healthHttp": 200,
+    "businessHttp": 200,
+    "productRows": 2,
+    "markerFound": true,
+    "lateMarkerFound": false
+  },
+  "incidentUtc": "2026-12-03T16:28:01.446Z",
+  "downtime": {
+    "httpUnavailable": true,
+    "sourceMongoUnavailable": true,
+    "observedUtc": "2026-12-03T16:28:02.062Z"
+  },
+  "afterHttp": {
+    "utc": "2026-12-03T16:28:09.495Z",
+    "healthHttp": 200,
+    "businessHttp": 200,
+    "productRows": 2,
+    "markerFound": true,
+    "lateMarkerFound": false
+  },
+  "serviceRecoveryMs": 8049,
+  "recoveryPointUtc": "2026-12-03T16:27:56.8060182Z",
+  "lateWriteConfirmedUtc": "2026-12-03T16:28:01.446Z",
+  "recoveryPointAgeMs": 4640,
+  "confirmedSyntheticWritesLost": 1,
+  "sourceValidation": [
+    {
+      "collection": "bson_probe",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "empty_probe",
+      "valid": true,
+      "records": 0
+    },
+    {
+      "collection": "products",
+      "valid": true,
+      "records": 2
+    },
+    {
+      "collection": "store_stock",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "stores",
+      "valid": true,
+      "records": 1
+    }
+  ],
+  "targetValidation": [
+    {
+      "collection": "bson_probe",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "empty_probe",
+      "valid": true,
+      "records": 0
+    },
+    {
+      "collection": "products",
+      "valid": true,
+      "records": 2
+    },
+    {
+      "collection": "store_stock",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "stores",
+      "valid": true,
+      "records": 1
+    }
+  ],
+  "automation": {
+    "taskName": "PhantomERP-Continuidad-Lab-2f8dd1a97cb2",
+    "launchedBy": "daily_trigger",
+    "state": "Ready",
+    "trigger": "2026-12-03T11:27:55-05:00",
+    "taskType": "MSFT_TaskDailyTrigger",
+    "result": 0,
+    "lastRunUtc": "2026-12-03T16:27:55.0000000Z",
+    "logonType": "Interactive",
+    "intervalDays": 1,
+    "executable": "powershell.exe",
+    "backupScript": true,
+    "timeZoneId": "SA Pacific Standard Time",
+    "packageId": "backup_phantom_lab_2f8dd1a97cb2_20261203T162756654Z_6ddd853a63c845abb0ca8772bf1b57e2",
+    "disabledAfterLab": true
+  },
+  "checks": {
+    "retainedPackages": 1,
+    "occupiedDestinationRejected": true,
+    "principalNameRejected": true,
+    "corruptArchiveRejected": true,
+    "corruptTargetRemainedEmpty": true,
+    "publishedArchiveHashMatches": true
+  }
+}

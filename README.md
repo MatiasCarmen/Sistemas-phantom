@@ -119,3 +119,7 @@ El backend expone un modelo estrella (tablas de hechos y dimensiones planas en J
 ## Continuidad de MongoDB
 
 Consulta el [informe de continuidad](reports/continuidad/INFORME.md), el [plan de recuperación](reports/continuidad/RECUPERACION.md) y el [guion del ensayo](reports/continuidad/DEMOSTRACION.md).
+
+## Validación de la entrega integrada
+
+Consulta la [validación, requisitos de MongoDB y ejecución de laboratorio](reports/entrega-integrada/VALIDACION.md) y la [trazabilidad de objetivos e historias](reports/entrega-integrada/TRAZABILIDAD.md).

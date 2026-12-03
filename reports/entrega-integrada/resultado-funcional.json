@@ -1,0 +1,822 @@
+{
+  "commit": "c57230e9e58e11e94298da74740787bc5f7bc31d",
+  "startedUtc": "2026-12-03T16:23:58.010Z",
+  "mode": "replica-set",
+  "operations": [
+    {
+      "utc": "2026-12-03T16:24:52.460Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "ms": 50
+    },
+    {
+      "utc": "2026-12-03T16:24:52.832Z",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "ms": 371
+    },
+    {
+      "utc": "2026-12-03T16:24:53.079Z",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "ms": 247
+    },
+    {
+      "utc": "2026-12-03T16:24:53.083Z",
+      "method": "GET",
+      "path": "/sales",
+      "status": 401,
+      "ms": 4
+    },
+    {
+      "utc": "2026-12-03T16:24:53.091Z",
+      "method": "GET",
+      "path": "/sales",
+      "status": 403,
+      "ms": 8
+    },
+    {
+      "utc": "2026-12-03T16:24:53.271Z",
+      "method": "POST",
+      "path": "/customers",
+      "status": 201,
+      "ms": 178
+    },
+    {
+      "utc": "2026-12-03T16:24:53.400Z",
+      "method": "POST",
+      "path": "/suppliers",
+      "status": 201,
+      "ms": 129
+    },
+    {
+      "utc": "2026-12-03T16:24:53.506Z",
+      "method": "PUT",
+      "path": "/customers/cust-1796315093100",
+      "status": 200,
+      "ms": 106
+    },
+    {
+      "utc": "2026-12-03T16:24:53.652Z",
+      "method": "PUT",
+      "path": "/suppliers/sup-1796315093280",
+      "status": 200,
+      "ms": 146
+    },
+    {
+      "utc": "2026-12-03T16:24:53.764Z",
+      "method": "POST",
+      "path": "/products",
+      "status": 201,
+      "ms": 112
+    },
+    {
+      "utc": "2026-12-03T16:24:53.878Z",
+      "method": "POST",
+      "path": "/products",
+      "status": 201,
+      "ms": 114
+    },
+    {
+      "utc": "2026-12-03T16:24:53.978Z",
+      "method": "POST",
+      "path": "/products",
+      "status": 201,
+      "ms": 100
+    },
+    {
+      "utc": "2026-12-03T16:24:54.013Z",
+      "method": "POST",
+      "path": "/sales",
+      "status": 400,
+      "ms": 8
+    },
+    {
+      "utc": "2026-12-03T16:24:54.019Z",
+      "method": "POST",
+      "path": "/sales",
+      "status": 400,
+      "ms": 6
+    },
+    {
+      "utc": "2026-12-03T16:24:54.112Z",
+      "method": "POST",
+      "path": "/quotes",
+      "status": 201,
+      "ms": 93
+    },
+    {
+      "utc": "2026-12-03T16:24:54.149Z",
+      "method": "POST",
+      "path": "/quotes/quote-1796315094024/convert-to-sale",
+      "status": 400,
+      "ms": 6
+    },
+    {
+      "utc": "2026-12-03T16:24:54.155Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 6
+    },
+    {
+      "utc": "2026-12-03T16:24:54.160Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 5
+    },
+    {
+      "utc": "2026-12-03T16:24:54.166Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 5
+    },
+    {
+      "utc": "2026-12-03T16:24:54.180Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 14
+    },
+    {
+      "utc": "2026-12-03T16:24:54.185Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 5
+    },
+    {
+      "utc": "2026-12-03T16:24:54.198Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 13
+    },
+    {
+      "utc": "2026-12-03T16:24:54.203Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 5
+    },
+    {
+      "utc": "2026-12-03T16:24:54.210Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 8
+    },
+    {
+      "utc": "2026-12-03T16:24:54.217Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 400,
+      "ms": 6
+    },
+    {
+      "utc": "2026-12-03T16:24:54.326Z",
+      "method": "POST",
+      "path": "/sales",
+      "status": 201,
+      "ms": 86
+    },
+    {
+      "utc": "2026-12-03T16:24:54.328Z",
+      "method": "POST",
+      "path": "/sales",
+      "status": 400,
+      "ms": 88
+    },
+    {
+      "utc": "2026-12-03T16:24:54.456Z",
+      "method": "POST",
+      "path": "/purchase-orders",
+      "status": 201,
+      "ms": 101
+    },
+    {
+      "utc": "2026-12-03T16:24:54.559Z",
+      "method": "POST",
+      "path": "/purchase-orders/oc-1796315094359-575/receive",
+      "status": 200,
+      "ms": 103
+    },
+    {
+      "utc": "2026-12-03T16:24:54.563Z",
+      "method": "GET",
+      "path": "/products/prod-1796315093659",
+      "status": 200,
+      "ms": 4
+    },
+    {
+      "utc": "2026-12-03T16:24:54.646Z",
+      "method": "POST",
+      "path": "/quotes",
+      "status": 201,
+      "ms": 82
+    },
+    {
+      "utc": "2026-12-03T16:24:54.656Z",
+      "method": "GET",
+      "path": "/products/prod-1796315093659",
+      "status": 200,
+      "ms": 10
+    },
+    {
+      "utc": "2026-12-03T16:24:54.752Z",
+      "method": "POST",
+      "path": "/quotes/quote-1796315094567/convert-to-sale",
+      "status": 200,
+      "ms": 96
+    },
+    {
+      "utc": "2026-12-03T16:24:54.755Z",
+      "method": "GET",
+      "path": "/products/prod-1796315093659",
+      "status": 200,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:24:54.762Z",
+      "method": "GET",
+      "path": "/inventory/movements",
+      "status": 200,
+      "ms": 7
+    },
+    {
+      "utc": "2026-12-03T16:24:54.768Z",
+      "method": "GET",
+      "path": "/bi/dim_productos",
+      "status": 200,
+      "ms": 5
+    },
+    {
+      "utc": "2026-12-03T16:24:54.775Z",
+      "method": "GET",
+      "path": "/bi/fact_ventas",
+      "status": 200,
+      "ms": 7
+    },
+    {
+      "utc": "2026-12-03T16:24:54.795Z",
+      "method": "GET",
+      "path": "/audit/logs",
+      "status": 200,
+      "ms": 20
+    },
+    {
+      "utc": "2026-12-03T16:24:54.880Z",
+      "method": "POST",
+      "path": "/products",
+      "status": 201,
+      "ms": 85
+    },
+    {
+      "utc": "2026-12-03T16:24:54.968Z",
+      "method": "DELETE",
+      "path": "/products/prod-1796315094798",
+      "status": 200,
+      "ms": 88
+    },
+    {
+      "utc": "2026-12-03T16:25:00.058Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 7
+    },
+    {
+      "utc": "2026-12-03T16:25:00.066Z",
+      "method": "GET",
+      "path": "/monitoring/alerts",
+      "status": 200,
+      "ms": 8
+    },
+    {
+      "utc": "2026-12-03T16:25:00.326Z",
+      "method": "GET",
+      "path": "/products",
+      "status": 200,
+      "ms": 4
+    },
+    {
+      "utc": "2026-12-03T16:25:05.085Z",
+      "method": "POST",
+      "path": "/products",
+      "status": 503,
+      "ms": 5019
+    },
+    {
+      "utc": "2026-12-03T16:25:08.602Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 7
+    },
+    {
+      "utc": "2026-12-03T16:25:08.817Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:09.021Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:09.227Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:09.445Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 4
+    },
+    {
+      "utc": "2026-12-03T16:25:09.663Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 4
+    },
+    {
+      "utc": "2026-12-03T16:25:09.881Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:10.099Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:10.302Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:10.507Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:10.724Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:10.926Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:11.131Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:11.336Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:11.540Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:11.744Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:11.947Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:12.151Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:12.354Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:12.571Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:12.776Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:12.982Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:13.185Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 4
+    },
+    {
+      "utc": "2026-12-03T16:25:13.400Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:13.601Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:13.805Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:14.009Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:14.214Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:14.432Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:14.636Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:14.839Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 2
+    },
+    {
+      "utc": "2026-12-03T16:25:15.044Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 503,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:15.254Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "ms": 7
+    },
+    {
+      "utc": "2026-12-03T16:25:15.259Z",
+      "method": "GET",
+      "path": "/monitoring/alerts",
+      "status": 200,
+      "ms": 5
+    },
+    {
+      "utc": "2026-12-03T16:25:15.330Z",
+      "method": "POST",
+      "path": "/products",
+      "status": 201,
+      "ms": 71
+    },
+    {
+      "utc": "2026-12-03T16:25:16.589Z",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "ms": 15
+    },
+    {
+      "utc": "2026-12-03T16:25:16.777Z",
+      "method": "POST",
+      "path": "/auth/login",
+      "status": 200,
+      "ms": 188
+    },
+    {
+      "utc": "2026-12-03T16:25:16.781Z",
+      "method": "GET",
+      "path": "/products/prod-1796315093659",
+      "status": 200,
+      "ms": 4
+    },
+    {
+      "utc": "2026-12-03T16:25:16.785Z",
+      "method": "GET",
+      "path": "/products/prod-1796315115262",
+      "status": 200,
+      "ms": 3
+    },
+    {
+      "utc": "2026-12-03T16:25:16.804Z",
+      "method": "GET",
+      "path": "/monitoring/alerts",
+      "status": 200,
+      "ms": 6
+    },
+    {
+      "utc": "2026-12-03T16:25:16.809Z",
+      "method": "GET",
+      "path": "/monitoring/metrics",
+      "status": 200,
+      "ms": 5
+    },
+    {
+      "utc": "2026-12-03T16:25:16.818Z",
+      "method": "GET",
+      "path": "/monitoring/logs",
+      "status": 200,
+      "ms": 9
+    }
+  ],
+  "lint": {
+    "exitCode": 0,
+    "ms": 13003,
+    "log": "lint.log"
+  },
+  "test": {
+    "exitCode": 0,
+    "ms": 8417,
+    "log": "test.log"
+  },
+  "build": {
+    "exitCode": 0,
+    "ms": 25408,
+    "log": "build.log"
+  },
+  "rbac": {
+    "anonymousSales": 401,
+    "warehouseSales": 403
+  },
+  "rejections": {
+    "statuses": {
+      "duplicateSale": 400,
+      "mixedSale": 400,
+      "duplicateQuoteConversion": 400,
+      "zero": 400,
+      "negative": 400,
+      "fractional": 400,
+      "null": 400,
+      "text": 400,
+      "empty": 400,
+      "boolean": 400,
+      "missing": 400,
+      "array": 400
+    },
+    "noPersistentEffects": true,
+    "initialSaleStockAndOrdersUnchanged": true
+  },
+  "concurrentSales": {
+    "responseCodes": [
+      201,
+      400
+    ],
+    "stock": 2,
+    "sales": 1,
+    "evaluatedStockNonnegative": true,
+    "saleMovements": 1,
+    "unitsSold": 3
+  },
+  "business": {
+    "purchaseTotal": 283.2,
+    "stockAfterReceipt": 12,
+    "quoteTotal": 200,
+    "stockAfterSale": 10,
+    "kardex": true,
+    "biJsonCsv": true,
+    "auditRead": 200,
+    "delete": 200
+  },
+  "browser": {
+    "login": true,
+    "inventory": true,
+    "entry": "Chrome headless sobre Vite preview"
+  },
+  "incident": {
+    "openedUtc": "2026-12-03T16:24:59.236Z",
+    "detection": "sondeo independiente de GET /api/health",
+    "target": "MongoDB sintético en loopback",
+    "detectedUtc": "2026-12-03T16:25:00.058Z",
+    "uncommittedVisible": false,
+    "offline": {
+      "health": 503,
+      "healthStatus": "degraded",
+      "checks": {
+        "api": "up",
+        "database": "down",
+        "databaseLatencyMs": null
+      },
+      "alerts": {
+        "availabilityStatus": "CRITICAL",
+        "activeAlerts": [
+          {
+            "code": "DB_DISCONNECTED",
+            "severity": "ERROR",
+            "metric": "database.connected",
+            "currentValue": "false",
+            "threshold": "true",
+            "message": "Conexión con MongoDB no disponible; servicio degradado.",
+            "detectedAt": "2026-12-03T16:25:00.053Z"
+          }
+        ],
+        "thresholds": {
+          "slowRequestWarnMs": 500,
+          "slowRequestErrorMs": 1500,
+          "errorRate5xxWarnPercent": 2,
+          "errorRate5xxErrorPercent": 5,
+          "minRequestsForErrorRate": 10,
+          "authFailureBurstCount": 5,
+          "accessDeniedBurstCount": 5,
+          "rateLimitBurstCount": 3,
+          "burstWindowMs": 300000
+        }
+      },
+      "rejectedWrite": 503
+    },
+    "recoveredUtc": "2026-12-03T16:25:16.818Z",
+    "closedUtc": "2026-12-03T16:25:16.818Z",
+    "recovery": {
+      "health": 200,
+      "sameProcessAlert": {
+        "availabilityStatus": "CRITICAL",
+        "activeAlerts": [
+          {
+            "code": "HIGH_5XX_ERROR_RATE",
+            "severity": "ERROR",
+            "metric": "http.errorRate5xxPercent",
+            "currentValue": 36.56,
+            "threshold": 5,
+            "message": "Tasa de errores HTTP 5xx (36.56%) supera el umbral crítico (5%).",
+            "detectedAt": "2026-12-03T16:25:09.019Z"
+          }
+        ],
+        "thresholds": {
+          "slowRequestWarnMs": 500,
+          "slowRequestErrorMs": 1500,
+          "errorRate5xxWarnPercent": 2,
+          "errorRate5xxErrorPercent": 5,
+          "minRequestsForErrorRate": 10,
+          "authFailureBurstCount": 5,
+          "accessDeniedBurstCount": 5,
+          "rateLimitBurstCount": 3,
+          "burstWindowMs": 300000
+        }
+      },
+      "alerts": {
+        "availabilityStatus": "OPERATIONAL",
+        "activeAlerts": [],
+        "thresholds": {
+          "slowRequestWarnMs": 500,
+          "slowRequestErrorMs": 1500,
+          "errorRate5xxWarnPercent": 2,
+          "errorRate5xxErrorPercent": 5,
+          "minRequestsForErrorRate": 10,
+          "authFailureBurstCount": 5,
+          "accessDeniedBurstCount": 5,
+          "rateLimitBurstCount": 3,
+          "burstWindowMs": 300000
+        }
+      },
+      "persistedWrite": true,
+      "originalSaleStock": 10,
+      "noEffectsOfRejectedWrite": true
+    }
+  },
+  "monitoring": {
+    "metricsHttp": 200,
+    "metrics": {
+      "startedAt": "2026-12-03T16:25:16.340Z",
+      "uptimeSeconds": 0,
+      "availabilityStatus": "OPERATIONAL",
+      "http": {
+        "totalRequests": 5,
+        "byStatusClass": {
+          "2xx": 5,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0
+        },
+        "errorRate5xxPercent": 0,
+        "errorRate4xxPercent": 0,
+        "avgResponseTimeMs": 40.11,
+        "p95ResponseTimeMs": 183.14,
+        "maxResponseTimeMs": 183.14,
+        "slowRequestsCount": 0
+      },
+      "security": {
+        "authSuccessCount": 1,
+        "authFailureCount": 0,
+        "authFailuresInWindow": 0,
+        "accessDeniedCount": 0,
+        "accessDeniedInWindow": 0,
+        "rateLimitedCount": 0,
+        "rateLimitedInWindow": 0
+      },
+      "database": {
+        "connected": true,
+        "lastPingMs": 1.29,
+        "errorCount": 0
+      },
+      "operations": {
+        "salesCreated": 0,
+        "salesCancelled": 0,
+        "stockAdjustments": 0,
+        "transfersCreated": 0,
+        "purchaseOrdersReceived": 0,
+        "userChanges": 0
+      },
+      "thresholds": {
+        "slowRequestWarnMs": 500,
+        "slowRequestErrorMs": 1500,
+        "errorRate5xxWarnPercent": 2,
+        "errorRate5xxErrorPercent": 5,
+        "minRequestsForErrorRate": 10,
+        "authFailureBurstCount": 5,
+        "accessDeniedBurstCount": 5,
+        "rateLimitBurstCount": 3,
+        "burstWindowMs": 300000
+      },
+      "activeAlerts": []
+    },
+    "logsHttp": 200,
+    "operationalLogDir": "operational"
+  },
+  "finishedUtc": "2026-12-03T16:25:16.818Z"
+}

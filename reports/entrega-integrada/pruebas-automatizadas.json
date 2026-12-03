@@ -1,0 +1,22 @@
+{
+  "commit": "c57230e9e58e11e94298da74740787bc5f7bc31d",
+  "tests": 49,
+  "suites": 0,
+  "pass": 49,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "duration_ms": 6359.4976,
+  "lint": {
+    "exitCode": 0,
+    "ms": 13003,
+    "log": "lint.log"
+  },
+  "build": {
+    "exitCode": 0,
+    "ms": 25408,
+    "log": "build.log"
+  },
+  "source": "npm test, npm run lint y npm run build"
+}
