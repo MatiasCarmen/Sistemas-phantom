@@ -1,0 +1,4 @@
+{"utc":"2026-12-03T06:49:01.9175015Z","event":"backup_started","database":"phantom_lab_2303d8446378","maxBackups":1,"id":"20261203T064901880Z_63e1bf1820bc41fba9e7e4c3a4f4916a","retentionDays":14}
+{"utc":"2026-12-03T06:49:04.4117937Z","event":"mongodump_completed","elapsedMs":161}
+{"utc":"2026-12-03T06:49:06.7490863Z","event":"backup_published","encryption":"DPAPI-CurrentUser","encryptedSha256":"2f42d4cf529ec6ccd4822ff2e452dcd64c69ab0b4d62617982f113126e4c2ade","indexes":7,"documents":5,"collections":5,"encryptedBytes":1254,"backup":"backup_phantom_lab_2303d8446378_20261203T064901880Z_63e1bf1820bc41fba9e7e4c3a4f4916a"}
+{"utc":"2026-12-03T06:49:06.8108788Z","event":"backup_completed","retained":1,"elapsedMs":4902}

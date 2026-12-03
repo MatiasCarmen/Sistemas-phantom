@@ -1,0 +1,149 @@
+{
+    "backup":  "backup_phantom_lab_2303d8446378_20261203T064940619Z_4d376a00bf7d4048b602172678acc22e",
+    "sourceDatabase":  "phantom_lab_2303d8446378",
+    "targetDatabase":  "phantom_recovery_2303d8446378",
+    "matches":  true,
+    "collectionCount":  5,
+    "documentCount":  5,
+    "indexCount":  7,
+    "source":  [
+                   {
+                       "name":  "bson_probe",
+                       "count":  1,
+                       "bsonSha256":  "73d2d0e26e5b82551d54f5e9119732f54cc30f6e186efd6cb242561dea7953a4",
+                       "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                       "indexes":  [
+                                       {
+                                           "name":  "_id_",
+                                           "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                       }
+                                   ]
+                   },
+                   {
+                       "name":  "empty_probe",
+                       "count":  0,
+                       "bsonSha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                       "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                       "indexes":  [
+                                       {
+                                           "name":  "_id_",
+                                           "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                       }
+                                   ]
+                   },
+                   {
+                       "name":  "products",
+                       "count":  2,
+                       "bsonSha256":  "84c9516d697f272b0a3c8024132d7697a40a641f632aab98a72549879ed36815",
+                       "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                       "indexes":  [
+                                       {
+                                           "name":  "_id_",
+                                           "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                       },
+                                       {
+                                           "name":  "sku_stock",
+                                           "definitionSha256":  "483b1df7ae48292a841d1e01c2d26d5c058a9e42493b09750249cb2bb50d2f12"
+                                       }
+                                   ]
+                   },
+                   {
+                       "name":  "store_stock",
+                       "count":  1,
+                       "bsonSha256":  "feaeccca1672ba4a64d07d73cb77a8f0d9ac0ad9182bc764594c6f67ecad3bf5",
+                       "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                       "indexes":  [
+                                       {
+                                           "name":  "_id_",
+                                           "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                       },
+                                       {
+                                           "name":  "storeId_1_productId_1",
+                                           "definitionSha256":  "1252b2bdd9debd8a1456ec4c503905da43ee461a1ffe4e3ab4bef52be3dee2a7"
+                                       }
+                                   ]
+                   },
+                   {
+                       "name":  "stores",
+                       "count":  1,
+                       "bsonSha256":  "c0d48a30a7300887b4037490aca5d7d575e80a343fd12d7bc3cad2d39e2f15a1",
+                       "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                       "indexes":  [
+                                       {
+                                           "name":  "_id_",
+                                           "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                       }
+                                   ]
+                   }
+               ],
+    "restored":  [
+                     {
+                         "name":  "bson_probe",
+                         "count":  1,
+                         "bsonSha256":  "73d2d0e26e5b82551d54f5e9119732f54cc30f6e186efd6cb242561dea7953a4",
+                         "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                         "indexes":  [
+                                         {
+                                             "name":  "_id_",
+                                             "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                         }
+                                     ]
+                     },
+                     {
+                         "name":  "empty_probe",
+                         "count":  0,
+                         "bsonSha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                         "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                         "indexes":  [
+                                         {
+                                             "name":  "_id_",
+                                             "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                         }
+                                     ]
+                     },
+                     {
+                         "name":  "products",
+                         "count":  2,
+                         "bsonSha256":  "84c9516d697f272b0a3c8024132d7697a40a641f632aab98a72549879ed36815",
+                         "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                         "indexes":  [
+                                         {
+                                             "name":  "_id_",
+                                             "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                         },
+                                         {
+                                             "name":  "sku_stock",
+                                             "definitionSha256":  "483b1df7ae48292a841d1e01c2d26d5c058a9e42493b09750249cb2bb50d2f12"
+                                         }
+                                     ]
+                     },
+                     {
+                         "name":  "store_stock",
+                         "count":  1,
+                         "bsonSha256":  "feaeccca1672ba4a64d07d73cb77a8f0d9ac0ad9182bc764594c6f67ecad3bf5",
+                         "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                         "indexes":  [
+                                         {
+                                             "name":  "_id_",
+                                             "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                         },
+                                         {
+                                             "name":  "storeId_1_productId_1",
+                                             "definitionSha256":  "1252b2bdd9debd8a1456ec4c503905da43ee461a1ffe4e3ab4bef52be3dee2a7"
+                                         }
+                                     ]
+                     },
+                     {
+                         "name":  "stores",
+                         "count":  1,
+                         "bsonSha256":  "c0d48a30a7300887b4037490aca5d7d575e80a343fd12d7bc3cad2d39e2f15a1",
+                         "optionsSha256":  "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                         "indexes":  [
+                                         {
+                                             "name":  "_id_",
+                                             "definitionSha256":  "6dbdfe9bf231610622136fb314a98271cbbf38d36789b2eb1598e0c208d1d070"
+                                         }
+                                     ]
+                     }
+                 ]
+}

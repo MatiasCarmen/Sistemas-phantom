@@ -1,0 +1,7 @@
+{
+    "utc":  "2026-12-03T06:49:26.8534046Z",
+    "format":  "CMS-AES256",
+    "publicCertificateOnly":  true,
+    "sameSha256":  true,
+    "encryptedSha256Differs":  true
+}

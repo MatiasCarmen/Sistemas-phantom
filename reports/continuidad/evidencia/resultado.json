@@ -1,0 +1,114 @@
+{
+  "run": "2303d8446378",
+  "mongoServerVersion": "9.0.4",
+  "sourceDatabase": "phantom_lab_2303d8446378",
+  "targetDatabase": "phantom_recovery_2303d8446378",
+  "sourcePort": 37117,
+  "recoveryPort": 37118,
+  "httpPort": 33110,
+  "beforeHttp": {
+    "utc": "2026-12-03T06:49:00.617Z",
+    "healthHttp": 200,
+    "businessHttp": 200,
+    "productRows": 2,
+    "markerFound": true,
+    "lateMarkerFound": false
+  },
+  "incidentUtc": "2026-12-03T06:49:51.483Z",
+  "downtime": {
+    "httpUnavailable": true,
+    "sourceMongoUnavailable": true,
+    "observedUtc": "2026-12-03T06:49:52.436Z"
+  },
+  "afterHttp": {
+    "utc": "2026-12-03T06:50:03.999Z",
+    "healthHttp": 200,
+    "businessHttp": 200,
+    "productRows": 2,
+    "markerFound": true,
+    "lateMarkerFound": false
+  },
+  "serviceRecoveryMs": 12516,
+  "recoveryPointUtc": "2026-12-03T06:49:41.0054700Z",
+  "lateWriteConfirmedUtc": "2026-12-03T06:49:51.483Z",
+  "recoveryPointAgeMs": 10478,
+  "confirmedSyntheticWritesLost": 1,
+  "sourceValidation": [
+    {
+      "collection": "bson_probe",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "empty_probe",
+      "valid": true,
+      "records": 0
+    },
+    {
+      "collection": "products",
+      "valid": true,
+      "records": 2
+    },
+    {
+      "collection": "store_stock",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "stores",
+      "valid": true,
+      "records": 1
+    }
+  ],
+  "targetValidation": [
+    {
+      "collection": "bson_probe",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "empty_probe",
+      "valid": true,
+      "records": 0
+    },
+    {
+      "collection": "products",
+      "valid": true,
+      "records": 2
+    },
+    {
+      "collection": "store_stock",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "stores",
+      "valid": true,
+      "records": 1
+    }
+  ],
+  "automation": {
+    "taskName": "PhantomERP-Continuidad-Lab-2303d8446378",
+    "launchedBy": "daily_trigger",
+    "state": "Ready",
+    "trigger": "2026-12-03T01:49:38-05:00",
+    "taskType": "MSFT_TaskDailyTrigger",
+    "result": 0,
+    "lastRunUtc": "2026-12-03T06:49:38.0000000Z",
+    "logonType": "Interactive",
+    "intervalDays": 1,
+    "executable": "powershell.exe",
+    "backupScript": true,
+    "timeZoneId": "SA Pacific Standard Time",
+    "packageId": "backup_phantom_lab_2303d8446378_20261203T064940619Z_4d376a00bf7d4048b602172678acc22e",
+    "disabledAfterLab": true
+  },
+  "checks": {
+    "retainedPackages": 1,
+    "occupiedDestinationRejected": true,
+    "principalNameRejected": true,
+    "corruptArchiveRejected": true,
+    "corruptTargetRemainedEmpty": true,
+    "publishedArchiveHashMatches": true
+  }
+}

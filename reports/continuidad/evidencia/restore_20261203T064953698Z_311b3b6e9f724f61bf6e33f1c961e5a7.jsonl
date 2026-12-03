@@ -1,0 +1,4 @@
+{"utc":"2026-12-03T06:49:53.7489719Z","event":"restore_started","backup":"backup_phantom_lab_2303d8446378_20261203T064940619Z_4d376a00bf7d4048b602172678acc22e","targetDatabase":"phantom_recovery_2303d8446378"}
+{"utc":"2026-12-03T06:49:55.0017200Z","event":"checksums_verified","encryptedSha256":"6dcaddd5d71f4f4c75280013e71d2072a79acb53e4cb44980b5b9c33b56c3811","archiveSha256":"5642db5809aba9371b4efbd06fb85366b4bf136e71771a6cb9ae36301b71cc22"}
+{"utc":"2026-12-03T06:49:57.2263770Z","event":"mongorestore_completed","elapsedMs":370}
+{"utc":"2026-12-03T06:49:58.9265285Z","event":"restore_completed","integrity":"integrity_20261203T064953698Z_311b3b6e9f724f61bf6e33f1c961e5a7.json","elapsedMs":5183}

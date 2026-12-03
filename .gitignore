@@ -12,3 +12,4 @@ backend/.env
 backend/atlas-credentials.env
 backend/data/
 backend/logs/
+.continuidad/
