@@ -4,61 +4,77 @@ import { buildAuditEvents } from './audit';
 import { getMongoStatus, loadAuditEvents, saveAuditEvents } from './mongo';
 import { signAuthToken, verifyAuthToken, revokeAuthToken } from './security';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { extname, resolve } from 'node:path';
+import { extname, resolve, sep } from 'node:path';
 import { existsSync } from 'node:fs';
 
 const router = Router();
 
-router.post('/uploads/product-image', async (req: Request, res: Response) => {
-  try {
-    if (!getAuthenticatedUser(req)) {
-      return res.status(401).json({ success: false, error: 'No autorizado' });
-    }
-    const dataUrl = String(req.body?.dataUrl || '');
-    const originalName = String(req.body?.fileName || 'producto');
-    const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s);
-    if (!match) return res.status(400).json({ success: false, error: 'Formato de imagen no válido' });
-
-    const mime = match[1];
-    const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (!allowedMimeTypes.includes(mime)) return res.status(400).json({ success: false, error: 'Solo se permiten JPG, PNG, WEBP o GIF' });
-
-    const buffer = Buffer.from(match[2], 'base64');
-    if (!buffer.length || buffer.length > 5 * 1024 * 1024) {
-      return res.status(400).json({ success: false, error: 'La imagen debe pesar 5 MB como máximo' });
-    }
-
-    const extensionByMime: Record<string, string> = {
-      'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif'
-    };
-    const extension = extname(originalName).toLowerCase();
-    const safeExtension = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(extension)
-      ? extension === '.jpeg' ? '.jpg' : extension
-      : extensionByMime[mime];
-    const baseName = originalName
-      .replace(extname(originalName), '')
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-zA-Z0-9_-]/g, '-')
-      .replace(/^-+|-+$/g, '') || 'producto';
-    const fileName = `${baseName}-${Date.now()}${safeExtension}`;
-
-    const assetsDirCandidates = [
-      resolve(process.cwd(), 'frontend/public/assets'),
-      resolve(process.cwd(), '../frontend/public/assets')
-    ];
-    let assetsDir = assetsDirCandidates.find(candidate => existsSync(candidate))
-      || assetsDirCandidates[1];
-    await mkdir(assetsDir, { recursive: true });
-    await writeFile(resolve(assetsDir, fileName), buffer);
-
-    res.status(201).json({ success: true, data: { imageUrl: `/assets/${fileName}` } });
-  } catch (error: any) {
-    if (error instanceof TransactionValidationError) {
-      return res.status(400).json({ success: false, error: error.message });
-    }
-    res.status(500).json({ success: false, error: error.message });
+function isValidImageBuffer(buffer: Buffer, mime: string): boolean {
+  if (mime === 'image/jpeg') {
+    return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
   }
-});
+  if (mime === 'image/png') {
+    return (
+      buffer.length >= 8 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47 &&
+      buffer[4] === 0x0d &&
+      buffer[5] === 0x0a &&
+      buffer[6] === 0x1a &&
+      buffer[7] === 0x0a
+    );
+  }
+  if (mime === 'image/gif') {
+    const header = buffer.subarray(0, 6).toString('ascii');
+    return header === 'GIF87a' || header === 'GIF89a';
+  }
+  if (mime === 'image/webp') {
+    return (
+      buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  return false;
+}
+
+function escapeSqlLiteral(value: unknown): string {
+  return String(value ?? '').replace(/\0/g, '').replace(/'/g, "''");
+}
+
+function escapeMySqlLiteral(value: unknown): string {
+  return String(value ?? '')
+    .replace(/\0/g, '')
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n');
+}
+
+function pickAllowedFields<T extends Record<string, unknown>>(
+  source: unknown,
+  allowedKeys: readonly string[]
+): Partial<T> {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) {
+    return {};
+  }
+  const result: Record<string, unknown> = {};
+  const record = source as Record<string, unknown>;
+  for (const key of allowedKeys) {
+    if (record[key] !== undefined) {
+      result[key] = record[key];
+    }
+  }
+  return result as Partial<T>;
+}
+
+function handleInternalError(res: Response, context: string, error: unknown): void {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`[ERP-Routes Error] ${context}: ${message}`);
+  res.status(500).json({ success: false, error: 'Error interno del servidor' });
+}
 
 function getAuthenticatedUser(req: Request) {
   const verified = verifyAuthToken(req.headers.authorization);
@@ -187,7 +203,60 @@ router.get('/health', (req: Request, res: Response) => {
   });
 });
 
-router.get('/database/status', (req: Request, res: Response) => {
+router.post('/uploads/product-image', requirePermission('canManageInventory'), async (req: Request, res: Response) => {
+  try {
+    const dataUrl = String(req.body?.dataUrl || '');
+    const originalName = String(req.body?.fileName || 'producto');
+    const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s);
+    if (!match) return res.status(400).json({ success: false, error: 'Formato de imagen no válido' });
+
+    const mime = match[1];
+    const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedMimeTypes.includes(mime)) return res.status(400).json({ success: false, error: 'Solo se permiten JPG, PNG, WEBP o GIF' });
+
+    const buffer = Buffer.from(match[2], 'base64');
+    if (!buffer.length || buffer.length > 5 * 1024 * 1024) {
+      return res.status(400).json({ success: false, error: 'La imagen debe pesar 5 MB como máximo' });
+    }
+    if (!isValidImageBuffer(buffer, mime)) {
+      return res.status(400).json({ success: false, error: 'El contenido binario no corresponde al tipo de imagen declarado' });
+    }
+
+    const extensionByMime: Record<string, string> = {
+      'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif'
+    };
+    const safeExtension = extensionByMime[mime];
+    const baseName = (originalName
+      .replace(extname(originalName), '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9_-]/g, '-')
+      .replace(/^-+|-+$/g, '') || 'producto').slice(0, 64);
+    const fileName = `${baseName}-${Date.now()}${safeExtension}`;
+
+    const assetsDirCandidates = [
+      resolve(process.cwd(), 'frontend/public/assets'),
+      resolve(process.cwd(), '../frontend/public/assets')
+    ];
+    const assetsDir = resolve(
+      assetsDirCandidates.find(candidate => existsSync(candidate)) || assetsDirCandidates[1]
+    );
+    const targetPath = resolve(assetsDir, fileName);
+    if (!targetPath.startsWith(`${assetsDir}${sep}`)) {
+      return res.status(400).json({ success: false, error: 'Nombre de archivo inválido' });
+    }
+    await mkdir(assetsDir, { recursive: true });
+    await writeFile(targetPath, buffer);
+
+    res.status(201).json({ success: true, data: { imageUrl: `/assets/${fileName}` } });
+  } catch (error: unknown) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'POST /uploads/product-image', error);
+  }
+});
+
+router.get('/database/status', requirePermission('canManageSettings'), (req: Request, res: Response) => {
   res.json({ success: true, status: getMongoStatus() });
 });
 
@@ -277,41 +346,76 @@ router.post('/products', requirePermission('canManageInventory'), (req: Request,
       });
     }
 
+    const parsedCostPrice = Number(costPrice);
+    const parsedSellingPrice = Number(sellingPrice);
+    const parsedStock = Number(stock);
+    const parsedMinStock = Number(minStock ?? 5);
+    const parsedMaxStock = Number(req.body.maxStock ?? 100);
+    const parsedTaxRate = Number(req.body.taxRate ?? 18);
+
+    if (
+      !Number.isFinite(parsedCostPrice) || parsedCostPrice < 0 ||
+      !Number.isFinite(parsedSellingPrice) || parsedSellingPrice < 0 ||
+      !Number.isFinite(parsedStock) || parsedStock < 0 ||
+      !Number.isFinite(parsedMinStock) || parsedMinStock < 0 ||
+      !Number.isFinite(parsedMaxStock) || parsedMaxStock < 0 ||
+      !Number.isFinite(parsedTaxRate) || parsedTaxRate < 0 || parsedTaxRate > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: 'Valores numéricos inválidos en precio, impuesto o stock'
+      });
+    }
+
     const newProduct = db.addProduct({
-      name,
-      sku: sku || '',
-      barcode: req.body.barcode || '',
-      description: req.body.description || '',
-      category,
-      brand: req.body.brand || '',
-      costPrice: Number(costPrice),
-      sellingPrice: Number(sellingPrice),
-      taxRate: Number(req.body.taxRate || 18),
-      stock: Number(stock),
-      minStock: Number(minStock || 5),
-      maxStock: Number(req.body.maxStock || 100),
-      unit: unit || 'UND',
-      location: req.body.location || '',
-      supplierId: req.body.supplierId || '',
-      supplierName: req.body.supplierName || '',
-      imageUrl: req.body.imageUrl || ''
+      name: String(name).trim(),
+      sku: sku ? String(sku).trim() : '',
+      barcode: req.body.barcode ? String(req.body.barcode).trim() : '',
+      description: req.body.description ? String(req.body.description) : '',
+      category: String(category).trim(),
+      brand: req.body.brand ? String(req.body.brand).trim() : '',
+      costPrice: parsedCostPrice,
+      sellingPrice: parsedSellingPrice,
+      taxRate: parsedTaxRate,
+      stock: parsedStock,
+      minStock: parsedMinStock,
+      maxStock: parsedMaxStock,
+      unit: unit ? String(unit).trim() : 'UND',
+      location: req.body.location ? String(req.body.location).trim() : '',
+      supplierId: req.body.supplierId ? String(req.body.supplierId).trim() : '',
+      supplierName: req.body.supplierName ? String(req.body.supplierName).trim() : '',
+      imageUrl: req.body.imageUrl ? String(req.body.imageUrl).trim() : ''
     });
 
     res.status(201).json({ success: true, data: newProduct });
-  } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    handleInternalError(res, 'POST /products', error);
   }
 });
 
 router.put('/products/:id', requirePermission('canManageInventory'), (req: Request, res: Response) => {
   try {
-    const updated = db.updateProduct(req.params.id, req.body);
+    const allowedProductUpdates = pickAllowedFields(req.body, [
+      'name', 'sku', 'barcode', 'description', 'category', 'brand',
+      'costPrice', 'sellingPrice', 'taxRate', 'stock', 'minStock', 'maxStock',
+      'unit', 'location', 'supplierId', 'supplierName', 'imageUrl'
+    ]);
+    for (const numericField of ['costPrice', 'sellingPrice', 'stock', 'minStock', 'maxStock', 'taxRate'] as const) {
+      if (allowedProductUpdates[numericField] !== undefined) {
+        const val = Number(allowedProductUpdates[numericField]);
+        if (!Number.isFinite(val) || val < 0 || (numericField === 'taxRate' && val > 100)) {
+          return res.status(400).json({ success: false, error: `Valor numérico inválido para ${numericField}` });
+        }
+        allowedProductUpdates[numericField] = val;
+      }
+    }
+    const updated = db.updateProduct(req.params.id, allowedProductUpdates);
     if (!updated) {
       return res.status(404).json({ success: false, error: 'Producto no encontrado' });
     }
     res.json({ success: true, data: updated });
-  } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    handleInternalError(res, 'PUT /products/:id', error);
   }
 });
 
@@ -469,7 +573,10 @@ router.put('/purchase-orders/:id', requirePermission('canManageInventory'), (req
   if (req.body.status !== undefined && !allowedStatuses.includes(req.body.status)) {
     return res.status(400).json({ success: false, error: 'Estado de orden inválido' });
   }
-  const order = db.updatePurchaseOrder(req.params.id, req.body);
+  const updates = pickAllowedFields<any>(req.body, [
+    'expectedDate', 'status', 'paymentTerms', 'notes', 'currency'
+  ]);
+  const order = db.updatePurchaseOrder(req.params.id, updates);
   if (!order) return res.status(404).json({ success: false, error: 'Orden de compra no encontrada' });
   res.json({ success: true, data: order });
 });
@@ -481,7 +588,7 @@ router.post('/purchase-orders/:id/receive', requirePermission('canManageInventor
   res.json({ success: true, data: order });
 });
 
-router.delete('/purchase-orders/:id', requirePermission('canManageInventory'), (req: Request, res: Response) => {
+router.delete('/purchase-orders/:id', requirePermission('canManageInventory'), requirePermission('canDeleteRecords'), (req: Request, res: Response) => {
   if (!db.deletePurchaseOrder(req.params.id)) {
     return res.status(400).json({ success: false, error: 'La orden de compra no existe' });
   }
@@ -553,11 +660,14 @@ router.post('/suppliers', requirePermission('canManageContacts'), (req: Request,
 
 router.put('/suppliers/:id', requirePermission('canManageContacts'), (req: Request, res: Response) => {
   try {
-    const updated = db.updateSupplier(req.params.id, req.body);
+    const updates = pickAllowedFields<any>(req.body, [
+      'name', 'taxId', 'email', 'phone', 'address', 'contactPerson', 'category', 'paymentTerms', 'status', 'notes'
+    ]);
+    const updated = db.updateSupplier(req.params.id, updates);
     if (!updated) return res.status(404).json({ success: false, error: 'Proveedor no encontrado' });
     res.json({ success: true, data: updated });
-  } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    handleInternalError(res, 'PUT /suppliers/:id', error);
   }
 });
 
@@ -610,11 +720,14 @@ router.post('/customers', requirePermission('canManageContacts'), (req: Request,
 
 router.put('/customers/:id', requirePermission('canManageContacts'), (req: Request, res: Response) => {
   try {
-    const updated = db.updateCustomer(req.params.id, req.body);
+    const updates = pickAllowedFields<any>(req.body, [
+      'name', 'taxId', 'documentType', 'email', 'phone', 'address', 'city', 'creditLimit', 'paymentTerms', 'status', 'notes'
+    ]);
+    const updated = db.updateCustomer(req.params.id, updates);
     if (!updated) return res.status(404).json({ success: false, error: 'Cliente no encontrado' });
     res.json({ success: true, data: updated });
-  } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    handleInternalError(res, 'PUT /customers/:id', error);
   }
 });
 
@@ -752,11 +865,29 @@ router.put('/quotes/:id', requirePermission('canManageQuotes'), (req: Request, r
       }
     }
 
-    const updated = db.updateQuote(req.params.id, req.body);
+    const updates = pickAllowedFields<any>(req.body, [
+      'customerId', 'customerName', 'customerTaxId', 'customerEmail', 'customerPhone',
+      'customerAddress', 'date', 'expiryDate', 'status', 'currency',
+      'paymentTerms', 'notes', 'termsAndConditions'
+    ]);
+
+    if (Array.isArray(req.body.items) && req.body.items.length > 0) {
+      const calculation = db.calculateTransaction(req.body.items);
+      updates.items = calculation.items;
+      updates.subtotal = calculation.subtotal;
+      updates.discountTotal = calculation.discountTotal;
+      updates.taxTotal = calculation.taxTotal;
+      updates.total = calculation.total;
+    }
+
+    const updated = db.updateQuote(req.params.id, updates);
     if (!updated) return res.status(404).json({ success: false, error: 'Cotización no encontrada' });
     res.json({ success: true, data: updated });
-  } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'PUT /quotes/:id', error);
   }
 });
 
@@ -984,10 +1115,14 @@ router.get('/settings', (req: Request, res: Response) => {
 
 router.put('/settings', requirePermission('canManageSettings'), (req: Request, res: Response) => {
   try {
-    const updated = db.updateSettings(req.body);
+    const updates = pickAllowedFields<any>(req.body, [
+      'companyName', 'taxId', 'phone', 'email', 'address', 'website', 'logoUrl',
+      'currencySymbol', 'currencyCode', 'defaultTaxRate', 'quotePrefix', 'invoicePrefix', 'ticketPrefix', 'termsAndConditions'
+    ]);
+    const updated = db.updateSettings(updates);
     res.json({ success: true, data: updated });
-  } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    handleInternalError(res, 'PUT /settings', error);
   }
 });
 
@@ -1119,7 +1254,7 @@ router.get('/system/sql-export', (req: Request, res: Response) => {
     sql += `  username VARCHAR(50) UNIQUE NOT NULL,\n`;
     sql += `  name VARCHAR(100) NOT NULL,\n`;
     sql += `  email VARCHAR(100) UNIQUE NOT NULL,\n`;
-    sql += `  password VARCHAR(255) NOT NULL DEFAULT '123456',\n`;
+    sql += `  password VARCHAR(255) NOT NULL,\n`;
     sql += `  role VARCHAR(20) NOT NULL,\n`;
     sql += `  role_label VARCHAR(50),\n`;
     sql += `  status VARCHAR(20) DEFAULT 'active',\n`;
@@ -1247,17 +1382,17 @@ router.get('/system/sql-export', (req: Request, res: Response) => {
     // INSERT STATEMENTS
     sql += `-- INSERTS: CATEGORIES (${data.categories.length})\n`;
     data.categories.forEach(c => {
-      sql += `INSERT INTO categories (id, name, description, color) VALUES ('${c.id}', '${c.name.replace(/'/g, "''")}', '${(c.description || '').replace(/'/g, "''")}', '${c.color || 'blue'}') ON CONFLICT (id) DO NOTHING;\n`;
+      sql += `INSERT INTO categories (id, name, description, color) VALUES ('${escapeSqlLiteral(c.id)}', '${escapeSqlLiteral(c.name)}', '${escapeSqlLiteral(c.description || '')}', '${escapeSqlLiteral(c.color || 'blue')}') ON CONFLICT (id) DO NOTHING;\n`;
     });
     sql += `\n`;
 
     sql += `-- INSERTS: PRODUCTS (${data.products.length})\n`;
     data.products.forEach(p => {
-      const catName = (p.category || '').replace(/'/g, "''");
-      const prodName = (p.name || '').replace(/'/g, "''");
-      const loc = (p.location || 'Almacén Central').replace(/'/g, "''");
-      const supp = (p.supplierName || '').replace(/'/g, "''");
-      sql += `INSERT INTO products (id, sku, name, category_name, cost_price, sale_price, stock, min_stock, unit, warehouse, barcode, supplier_name, status) VALUES ('${p.id}', '${p.sku}', '${prodName}', '${catName}', ${p.costPrice || 0}, ${p.sellingPrice || 0}, ${p.stock || 0}, ${p.minStock || 0}, '${p.unit || 'UND'}', '${loc}', '${p.barcode || ''}', '${supp}', '${p.status || 'in_stock'}') ON CONFLICT (id) DO NOTHING;\n`;
+      const catName = escapeSqlLiteral(p.category || '');
+      const prodName = escapeSqlLiteral(p.name || '');
+      const loc = escapeSqlLiteral(p.location || 'Almacén Central');
+      const supp = escapeSqlLiteral(p.supplierName || '');
+      sql += `INSERT INTO products (id, sku, name, category_name, cost_price, sale_price, stock, min_stock, unit, warehouse, barcode, supplier_name, status) VALUES ('${escapeSqlLiteral(p.id)}', '${escapeSqlLiteral(p.sku)}', '${prodName}', '${catName}', ${Number(p.costPrice) || 0}, ${Number(p.sellingPrice) || 0}, ${Number(p.stock) || 0}, ${Number(p.minStock) || 0}, '${escapeSqlLiteral(p.unit || 'UND')}', '${loc}', '${escapeSqlLiteral(p.barcode || '')}', '${supp}', '${escapeSqlLiteral(p.status || 'in_stock')}') ON CONFLICT (id) DO NOTHING;\n`;
     });
     sql += `\n`;
 
@@ -1269,7 +1404,7 @@ router.get('/system/sql-export', (req: Request, res: Response) => {
   }
 });
 
-router.get('/database/mysql-script', (req: Request, res: Response) => {
+router.get('/database/mysql-script', requireAdmin, (req: Request, res: Response) => {
   try {
     const data = redactUserPasswords(db.exportDatabase());
     const dbName = 'phantom_erp';
@@ -1296,7 +1431,7 @@ router.get('/database/mysql-script', (req: Request, res: Response) => {
     sql += `  \`username\` VARCHAR(50) NOT NULL UNIQUE,\n`;
     sql += `  \`name\` VARCHAR(100) NOT NULL,\n`;
     sql += `  \`email\` VARCHAR(100) NOT NULL UNIQUE,\n`;
-    sql += `  \`password\` VARCHAR(255) NOT NULL DEFAULT '123456',\n`;
+    sql += `  \`password\` VARCHAR(255) NOT NULL,\n`;
     sql += `  \`role\` ENUM('admin', 'collaborator', 'cashier', 'warehouse') NOT NULL DEFAULT 'collaborator',\n`;
     sql += `  \`role_label\` VARCHAR(60) NOT NULL,\n`;
     sql += `  \`avatar_color\` VARCHAR(20) DEFAULT 'indigo',\n`;
@@ -1516,43 +1651,43 @@ router.get('/database/mysql-script', (req: Request, res: Response) => {
 
     // Users
     data.users.forEach(u => {
-      const perms = JSON.stringify(u.permissions || {}).replace(/'/g, "\\'");
-      const password = (u.password || '[REDACTED]').replace(/'/g, "\\'");
-      sql += `INSERT INTO \`${prefix}users\` (\`id\`, \`username\`, \`name\`, \`email\`, \`password\`, \`role\`, \`role_label\`, \`avatar_color\`, \`status\`, \`permissions\`) VALUES ('${u.id}', '${u.username}', '${u.name.replace(/'/g, "\\'")}', '${u.email}', '${password}', '${u.role}', '${u.roleLabel.replace(/'/g, "\\'")}', '${u.avatarColor || 'indigo'}', '${u.status}', '${perms}');\n`;
+      const perms = escapeMySqlLiteral(JSON.stringify(u.permissions || {}));
+      const password = escapeMySqlLiteral(u.password || '[REDACTED]');
+      sql += `INSERT INTO \`${prefix}users\` (\`id\`, \`username\`, \`name\`, \`email\`, \`password\`, \`role\`, \`role_label\`, \`avatar_color\`, \`status\`, \`permissions\`) VALUES ('${escapeMySqlLiteral(u.id)}', '${escapeMySqlLiteral(u.username)}', '${escapeMySqlLiteral(u.name)}', '${escapeMySqlLiteral(u.email)}', '${password}', '${escapeMySqlLiteral(u.role)}', '${escapeMySqlLiteral(u.roleLabel)}', '${escapeMySqlLiteral(u.avatarColor || 'indigo')}', '${escapeMySqlLiteral(u.status)}', '${perms}');\n`;
     });
     sql += `\n`;
 
     // Categories
     data.categories.forEach(c => {
-      sql += `INSERT INTO \`${prefix}categories\` (\`id\`, \`name\`, \`description\`, \`color\`) VALUES ('${c.id}', '${c.name.replace(/'/g, "\\'")}', '${(c.description || '').replace(/'/g, "\\'")}', '${c.color || 'blue'}');\n`;
+      sql += `INSERT INTO \`${prefix}categories\` (\`id\`, \`name\`, \`description\`, \`color\`) VALUES ('${escapeMySqlLiteral(c.id)}', '${escapeMySqlLiteral(c.name)}', '${escapeMySqlLiteral(c.description || '')}', '${escapeMySqlLiteral(c.color || 'blue')}');\n`;
     });
     sql += `\n`;
 
     // Customers
     data.customers.forEach(cu => {
-      sql += `INSERT INTO \`${prefix}customers\` (\`id\`, \`name\`, \`tax_id\`, \`email\`, \`phone\`, \`address\`, \`city\`, \`credit_limit\`, \`payment_terms\`) VALUES ('${cu.id}', '${cu.name.replace(/'/g, "\\'")}', '${cu.taxId}', '${cu.email || ''}', '${cu.phone || ''}', '${(cu.address || '').replace(/'/g, "\\'")}', '${cu.city || 'Lima'}', ${cu.creditLimit || 0}, '${cu.paymentTerms || 'Contado'}');\n`;
+      sql += `INSERT INTO \`${prefix}customers\` (\`id\`, \`name\`, \`tax_id\`, \`email\`, \`phone\`, \`address\`, \`city\`, \`credit_limit\`, \`payment_terms\`) VALUES ('${escapeMySqlLiteral(cu.id)}', '${escapeMySqlLiteral(cu.name)}', '${escapeMySqlLiteral(cu.taxId)}', '${escapeMySqlLiteral(cu.email || '')}', '${escapeMySqlLiteral(cu.phone || '')}', '${escapeMySqlLiteral(cu.address || '')}', '${escapeMySqlLiteral(cu.city || 'Lima')}', ${Number(cu.creditLimit) || 0}, '${escapeMySqlLiteral(cu.paymentTerms || 'Contado')}');\n`;
     });
     sql += `\n`;
 
     // Suppliers
     data.suppliers.forEach(s => {
-      sql += `INSERT INTO \`${prefix}suppliers\` (\`id\`, \`name\`, \`tax_id\`, \`email\`, \`phone\`, \`address\`, \`contact_person\`, \`payment_terms\`) VALUES ('${s.id}', '${s.name.replace(/'/g, "\\'")}', '${s.taxId}', '${s.email || ''}', '${s.phone || ''}', '${(s.address || '').replace(/'/g, "\\'")}', '${(s.contactPerson || '').replace(/'/g, "\\'")}', '${s.paymentTerms || 'Crédito 30 días'}');\n`;
+      sql += `INSERT INTO \`${prefix}suppliers\` (\`id\`, \`name\`, \`tax_id\`, \`email\`, \`phone\`, \`address\`, \`contact_person\`, \`payment_terms\`) VALUES ('${escapeMySqlLiteral(s.id)}', '${escapeMySqlLiteral(s.name)}', '${escapeMySqlLiteral(s.taxId)}', '${escapeMySqlLiteral(s.email || '')}', '${escapeMySqlLiteral(s.phone || '')}', '${escapeMySqlLiteral(s.address || '')}', '${escapeMySqlLiteral(s.contactPerson || '')}', '${escapeMySqlLiteral(s.paymentTerms || 'Crédito 30 días')}');\n`;
     });
     sql += `\n`;
 
     // Products
     data.products.forEach(p => {
-      const prodName = p.name.replace(/'/g, "\\'");
-      const cat = p.category.replace(/'/g, "\\'");
-      const loc = (p.location || 'Almacén Central').replace(/'/g, "\\'");
-      const supp = (p.supplierName || '').replace(/'/g, "\\'");
-      sql += `INSERT INTO \`${prefix}products\` (\`id\`, \`sku\`, \`barcode\`, \`name\`, \`category\`, \`cost_price\`, \`selling_price\`, \`tax_rate\`, \`stock\`, \`min_stock\`, \`unit\`, \`location\`, \`supplier_name\`, \`status\`) VALUES ('${p.id}', '${p.sku}', '${p.barcode || ''}', '${prodName}', '${cat}', ${p.costPrice}, ${p.sellingPrice}, ${p.taxRate || 18}, ${p.stock}, ${p.minStock}, '${p.unit || 'UND'}', '${loc}', '${supp}', '${p.status}');\n`;
+      const prodName = escapeMySqlLiteral(p.name);
+      const cat = escapeMySqlLiteral(p.category);
+      const loc = escapeMySqlLiteral(p.location || 'Almacén Central');
+      const supp = escapeMySqlLiteral(p.supplierName || '');
+      sql += `INSERT INTO \`${prefix}products\` (\`id\`, \`sku\`, \`barcode\`, \`name\`, \`category\`, \`cost_price\`, \`selling_price\`, \`tax_rate\`, \`stock\`, \`min_stock\`, \`unit\`, \`location\`, \`supplier_name\`, \`status\`) VALUES ('${escapeMySqlLiteral(p.id)}', '${escapeMySqlLiteral(p.sku)}', '${escapeMySqlLiteral(p.barcode || '')}', '${prodName}', '${cat}', ${Number(p.costPrice) || 0}, ${Number(p.sellingPrice) || 0}, ${Number(p.taxRate) || 18}, ${Number(p.stock) || 0}, ${Number(p.minStock) || 0}, '${escapeMySqlLiteral(p.unit || 'UND')}', '${loc}', '${supp}', '${escapeMySqlLiteral(p.status)}');\n`;
     });
     sql += `\n`;
 
     // Company Settings
     const set = data.settings;
-    sql += `INSERT INTO \`${prefix}company_settings\` (\`company_name\`, \`tax_id\`, \`phone\`, \`email\`, \`address\`, \`currency_symbol\`, \`currency_code\`, \`default_tax_rate\`) VALUES ('${set.companyName.replace(/'/g, "\\'")}', '${set.taxId}', '${set.phone}', '${set.email}', '${(set.address || '').replace(/'/g, "\\'")}', '${set.currencySymbol || 'S/.'}', '${set.currencyCode || 'PEN'}', ${set.defaultTaxRate || 18});\n\n`;
+    sql += `INSERT INTO \`${prefix}company_settings\` (\`company_name\`, \`tax_id\`, \`phone\`, \`email\`, \`address\`, \`currency_symbol\`, \`currency_code\`, \`default_tax_rate\`) VALUES ('${escapeMySqlLiteral(set.companyName)}', '${escapeMySqlLiteral(set.taxId)}', '${escapeMySqlLiteral(set.phone)}', '${escapeMySqlLiteral(set.email)}', '${escapeMySqlLiteral(set.address || '')}', '${escapeMySqlLiteral(set.currencySymbol || 'S/.')}', '${escapeMySqlLiteral(set.currencyCode || 'PEN')}', ${Number(set.defaultTaxRate) || 18});\n\n`;
 
     sql += `SET FOREIGN_KEY_CHECKS = 1;\n`;
     sql += `-- FIN DEL SCRIPT MYSQL NEXUS ERP\n`;

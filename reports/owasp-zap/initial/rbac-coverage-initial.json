@@ -1,0 +1,248 @@
+{
+  "phase": "initial",
+  "timestamp": "2026-12-03T06:46:09.535Z",
+  "rbacMatrix": [
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "anonymous": 200,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "anonymous": 200,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/dashboard/stats",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/products",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/categories",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/stores",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/store-stock",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/inventory/movements",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/stock-transfers/suggestions",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/purchase-orders",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/purchase-orders/suggestions",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/suppliers",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/customers",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/quotes",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/sales",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/users",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit/logs",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/database/status",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/database/mysql-script",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 200,
+      "cashier": 200,
+      "collaborator": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/system/raw-db",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "method": "GET",
+      "path": "/api/system/sql-export",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "method": "POST",
+      "path": "/api/uploads/product-image",
+      "anonymous": 401,
+      "admin": 400,
+      "warehouse": 400,
+      "cashier": 400,
+      "collaborator": 400
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/purchase-orders/nonexistent-id",
+      "anonymous": 401,
+      "admin": 400,
+      "warehouse": 400,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/products/nonexistent-id",
+      "anonymous": 401,
+      "admin": 404,
+      "warehouse": 403,
+      "cashier": 403,
+      "collaborator": 403
+    }
+  ],
+  "biMatrix": [
+    {
+      "path": "/api/bi/fact_ventas",
+      "withoutKey": 401,
+      "withValidKey": 200
+    },
+    {
+      "path": "/api/bi/dim_productos",
+      "withoutKey": 401,
+      "withValidKey": 200
+    },
+    {
+      "path": "/api/bi/fact_ventas?format=csv",
+      "withoutKey": 401,
+      "withValidKey": 200
+    }
+  ]
+}

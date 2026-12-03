@@ -85,7 +85,11 @@ function escapeCsvCell(value: PrimitiveValue | undefined): string {
   if (typeof value === 'number' || typeof value === 'boolean') {
     return String(value);
   }
-  const text = String(value);
+  let text = String(value);
+  // Mitigación de CSV Formula Injection (OWASP) en celdas de texto
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
   if (/[",\r\n]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`;
   }
@@ -675,10 +679,10 @@ biRouter.get('/dim_tiendas', (req: Request, res: Response) => {
   sendDataset(req, res, 'dim_tiendas', DIM_TIENDAS_COLUMNS, rows);
 });
 
-biRouter.use((req: Request, res: Response) => {
+biRouter.use((_req: Request, res: Response) => {
   res.status(404).json({
     success: false,
-    error: `Endpoint BI no encontrado: [${req.method}] ${req.originalUrl}`,
+    error: 'Endpoint BI no encontrado',
   });
 });
 

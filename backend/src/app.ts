@@ -7,17 +7,36 @@ import { loginRateLimit } from './loginRateLimit';
 export function createApp(): Express {
   const app = express();
   const allowedOrigin = process.env.FRONTEND_URL || 'http://localhost:5173';
+
+  // Ocultar firma tecnológica del servidor (OWASP A05 / ZAP 10037)
+  app.disable('x-powered-by');
+
+  // Cabeceras HTTP de seguridad para todas las respuestas de la API
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    if (req.path.startsWith('/api')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      res.setHeader('Pragma', 'no-cache');
+    }
+    next();
+  });
+
   app.use('/api/auth/login', loginRateLimit());
 
-  // Middleware CORS nativo tipado
+  // Middleware CORS nativo tipado con lista blanca estricta
   app.use((req: Request, res: Response, next: NextFunction) => {
     const requestOrigin = req.headers.origin;
-    if (requestOrigin === allowedOrigin) {
+    res.setHeader('Vary', 'Origin');
+    if (requestOrigin && requestOrigin === allowedOrigin) {
       res.setHeader('Access-Control-Allow-Origin', requestOrigin);
-    } else if (!requestOrigin) {
-      res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
     }
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-api-key');
 
