@@ -64,9 +64,11 @@ PORT=3000
 MONGODB_URI=
 MONGODB_DATABASE=phantom_erp
 FRONTEND_URL=http://localhost:5173
-JWT_SECRET=phantom_erp_hmac_secret_key_2026_secure
+JWT_SECRET=<generar>
 BI_API_KEY=
 ```
+
+Reemplaza `<generar>` por un secreto aleatorio de al menos 32 caracteres generado para tu entorno. El backend rechaza el marcador durante el arranque.
 > **Importante:** `MONGODB_URI` es obligatoria (por ejemplo, la cadena de conexión de MongoDB Atlas). Si MongoDB no está configurado o no responde al iniciar, el backend mostrará un error en consola y se detendrá. Para habilitar los endpoints analíticos `/api/bi/*`, define una clave secreta en `BI_API_KEY`.
 
 ### 3. Ejecución en Desarrollo (1 solo comando)

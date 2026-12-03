@@ -22,6 +22,8 @@ El mecanismo implementado corresponde a un **Plan de Recuperación ante Desastre
 | **RPO** | **≤ 24 horas** | `2.825 s` de antigüedad del punto restaurado (1 escritura sintética posterior al corte quedó fuera, comportamiento esperado de backup puntual) | Ejecución exitosa del respaldo diario programado y verificación de copia externa. |
 | **RTO** | **≤ 60 minutos** | **`10.813 s`** (`10,813 ms`) desde el corte hasta respuesta HTTP `200` en `/api/health` y `/api/bi/dim_productos` | Volumen real de datos, ancho de banda de red, disponibilidad de destino aislado y acceso a claves de descifrado. |
 
+El RPO fija cuánto historial se acepta perder. El RTO fija el plazo aceptado para recuperar el servicio. La auditoría de `bb18ae60b4bfe13ca28cfaa8b661c58ca121772e` repitió el ensayo con datos sintéticos. Midió **5,168 s** de recuperación y reportó **1,889 s** de antigüedad del punto recuperado. Quedó fuera una escritura sintética posterior al punto de copia. Las dos corridas validan el procedimiento para el volumen del laboratorio. El cumplimiento de las metas operativas requiere medición con volumen y condiciones representativas.
+
 ---
 
 ## 3. Resultados Reales de la Verificación en `final/release-candidate`
@@ -36,11 +38,21 @@ Ejecución de `node scripts/continuidad/Demo-Continuidad.mjs` (corrida `6b21c49b
   - Destino ocupado rechazado (`occupiedDestinationRejected: true`).
   - Sobrescritura de base principal rechazada (`principalNameRejected: true`).
   - Archivo corrupto con SHA-256 alterado rechazado (`corruptArchiveRejected: true`), dejando el destino vacío (`corruptTargetRemainedEmpty: true`).
-  - Cifrado de conexión y paquete con DPAPI / CMS AES-256 sin credenciales en texto plano en el repositorio.
+  - La restauración integral de laboratorio usó DPAPI. El descifrado CMS AES-256 se probó por separado en el mismo equipo.
 
 ---
 
 ## 4. Compatibilidad con MongoDB Atlas
 
-- El código de aplicación (`backend/src/mongo.ts`) soporta `mongodb+srv://`, `readConcern: 'snapshot'`, `writeConcern: 'majority'` y transacciones multi-documento nativas de Atlas Replica Sets.
-- Para el entorno de producción en Atlas, la política de snapshots administrados (Atlas Cloud Backup) y el destino externo de copias deben confirmarse directamente en la consola de administración del clúster.
+La compatibilidad de `mongodb+srv://` y de las transacciones `snapshot`/`majority` se verificó en el código. La ejecución usó MongoDB Community local con datos sintéticos. En Atlas quedan por verificar acceso de red, permisos, política de snapshots y restauración en un destino aislado.
+
+## 5. Límites operativos comprobados y pendientes
+
+| Control | Evidencia y alcance |
+| --- | --- |
+| Programador de tareas | Se confirmó la ejecución histórica en Windows con disparador diario y `LastTaskResult = 0`. La tarea del laboratorio se deshabilitó al concluir. Queda pendiente comprobar la cuenta de servicio con sesión cerrada en el entorno operativo. |
+| DPAPI | La recuperación depende del perfil y las claves de la cuenta de Windows original. La copia del archivo cifrado por sí sola es insuficiente ante pérdida del equipo. |
+| CMS y copia externa | Se comprobó el descifrado local con la clave privada autorizada. Queda pendiente recuperar un paquete de la copia externa desde otro host, con el PFX y su contraseña custodiados por separado. |
+| Atlas y disponibilidad | El ensayo comprobó recuperación por restauración tras una interrupción. La disponibilidad del servicio durante una caída y los tiempos efectivos de Atlas requieren evidencias de su propia topología y política de copias. |
+
+[Procedimiento de recuperación, custodia CMS y Programador de tareas](../continuidad/RECUPERACION.md)

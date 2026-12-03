@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "bb18ae60b4bfe13ca28cfaa8b661c58ca121772e",
+  "sourceResultSha256": "aee05c18b7c60980a1afdce9449f121e32dcc12671470fe76563a1448f43508c",
+  "sourceRunner": "scripts/validacion/Verificar-Entrega.mjs",
+  "sourceRunnerSha256": "98ceacd5d8d3c48f2bd3d2621890dc13bf697079e1ee361c23332f1ff3d8bd2e",
+  "scope": "Only the passive rerun. The JVM stop status was not recorded by the historical harness.",
+  "files": {
+    "resultado.json": "efd2e97cce2a0c199a6fefa4ff48e9c4a25112abd42646812bbf075e30af8216",
+    "resultado.html": "dd784fba2da2cd55aef11b9ee4b8e4c53d359312f70a59aa0d1a3600c6e6efc7",
+    "zap-consola.txt": "d51725675208f23c818a26274ae9876ed3fe4815f320b9ea42521cdcfd75701d",
+    "zap-interno.txt": "c495db22d6e566c200cba092ff4cca6e53c582ce964db55f07b50a6edced1a82"
+  }
+}

@@ -1,5 +1,7 @@
 # Matriz de Historias de Usuario y Trazabilidad — Phantom ERP
 
+> **Evidencia histórica.** La [matriz oficial de trazabilidad](TRAZABILIDAD_FINAL.md) reemplaza esta propuesta. Los ID de esta versión se conservan para consultar las evidencias anteriores.
+
 > **Nota de transparencia académica:** El repositorio no contiene un archivo de backlog formal previo con IDs de historias de usuario firmados por un Product Owner externo. Las historias **HU-01 a HU-10** listadas abajo corresponden a una **propuesta reconstruida y trazable** a partir de las funcionalidades implementadas en el código fuente, los entregables APF3 y las fases del proyecto Integrador II, **pendiente de validación formal del docente/equipo**.
 
 | ID (Propuesta) | Historia de Usuario | Módulo / Objetivo | Criterios de Aceptación Verificados | Archivos de Código | Pruebas Automatizadas / Evidencias |

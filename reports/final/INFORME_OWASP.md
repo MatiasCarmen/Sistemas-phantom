@@ -1,9 +1,26 @@
-# Informe Final de Seguridad OWASP ZAP (Escaneo Activo y Pasivo Multi-Método) — Phantom ERP
+# Informe de seguridad OWASP ZAP — Phantom ERP
 
 **Herramienta DAST:** OWASP ZAP `2.17.1` (Automation Framework: `replacer` + `requestor` + `passiveScan-wait` + `activeScan` intensidad `MEDIUM`, umbral `MEDIUM`, 0 reglas desactivadas)  
 **Entorno:** 100% aislado local (`127.0.0.1:3055` API Express + Replica Set MongoDB local `127.0.0.1:27028` con datos sintéticos; sin acceso a MongoDB Atlas ni producción)  
 **Runner reproducible:** `scripts/security/run-owasp-zap-full.mjs`  
 **Evidencias:** `reports/final/zap-report-final.html`, `reports/final/zap-report-final.json`, `reports/final/rbac-matrix-final.json`
+
+## Estado de la evidencia
+
+| Tipo | Resultado comprobado |
+| --- | --- |
+| Alertas del análisis original | HTML y JSON coinciden en **0 altas, 0 medias, 2 bajas y 1 informativa**. Son los resultados de la corrida histórica. |
+| Ejecución original | El JSON registra **36 errores internos, 3 advertencias y 1 fallo de red**. El runner eliminaba el directorio temporal de ZAP al finalizar y no localizamos el log de esa corrida. La causa exacta de los 36 errores queda sin verificar. El informe original tampoco guarda un SHA del código ejecutado. |
+| Cobertura original | ZAP registró **52 endpoints** y cuatro métodos HTTP. El conteo confirma alcance observado. Falta evidencia por solicitud y por regla para determinar si los errores afectaron la finalización del análisis activo. |
+| Revalidación pasiva | ZAP 2.17.1 en modo seguro analizó el tráfico funcional del SHA `bb18ae60b4bfe13ca28cfaa8b661c58ca121772e`. Registró **cuatro instancias informativas de dos tipos de alerta**. Se terminó de procesar la cola pasiva. |
+
+En el log de la nueva corrida, SeleniumManager informó que no encontraba Firefox. La integración de cliente de ZAP registró el error al intentar preparar su perfil. Los cuatro `502` del proxy se observaron mientras la API se reiniciaba durante el incidente previsto. Estos registros explican las incidencias de esta corrida pasiva. Su relación con la corrida histórica sigue sin verificarse.
+
+El runner conserva el código de salida no nulo de ZAP y trata como fallo el arranque fallido, la terminación por señal y la ausencia de HTML o JSON recién generados. `failOnError` se aplica a errores del plan. Las alertas de seguridad, las advertencias operativas y la cobertura se evalúan en sus propios registros. La revisión actual repitió el análisis pasivo por proxy y el análisis activo queda pendiente con trazabilidad completa.
+
+Las seis comprobaciones locales del manejo de salida y vigencia de reportes se ejecutan con `node --test scripts/security/zap-runner-exit.test.mjs`. El proceso simulado permite comprobar los errores sin lanzar un escaneo. [Registro de validación](VALIDACION_OBSERVACIONES.txt)
+
+[Resultado pasivo HTML](owasp-pasivo/resultado.html) · [Resultado pasivo JSON](owasp-pasivo/resultado.json) · [Manifiesto](owasp-pasivo/manifiesto.json) · [Automation Framework de ZAP](https://www.zaproxy.org/docs/automate/automation-framework/)
 
 ---
 
@@ -13,7 +30,7 @@
 |---|---:|---:|---:|
 | **Endpoints API escaneados** | 32 | 52 | **52** |
 | **Distribución de métodos HTTP** | `GET` 100% (0% escritura) | `GET` 59%, `POST` 21%, `PUT` 11%, `DELETE` 7% | **`GET` 59%, `POST` 21%, `PUT` 11%, `DELETE` 7%** |
-| **Modo de escaneo sobre escritura** | No cubierto (solo GET) / Pasivo en `c950e1e` | Activo + Pasivo | **Activo + Pasivo completo** |
+| **Modo de escaneo sobre escritura** | No cubierto (solo GET) / Pasivo en `c950e1e` | Activo + Pasivo | Activo + pasivo declarado. Finalización activa sin verificar. |
 | **Alertas Altas (High)** | 0 *(sin cobertura POST/PUT/DELETE)* | 2 (`40018`, `6`) | **0** |
 | **Alertas Medias (Medium)** | 1 *(en SPA frontend)* | 0 | **0** |
 | **Alertas Bajas (Low)** | 2 | 2 | **2** (`40014`, `10096`) |

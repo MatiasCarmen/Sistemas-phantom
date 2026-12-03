@@ -1,0 +1,98 @@
+{
+  "kind": "passive-derived-from-functional-harness",
+  "sourceCommit": "bb18ae60b4bfe13ca28cfaa8b661c58ca121772e",
+  "startedUtc": "2026-12-03T18:29:46.918Z",
+  "finishedUtc": "2026-12-03T18:30:30.921Z",
+  "zapVersion": "2.17.1",
+  "settings": {
+    "mode": "safe",
+    "target": "localhost",
+    "traffic": "synthetic functional API requests",
+    "activeScan": false,
+    "passiveQueueDrained": true,
+    "rulesDisabled": 0
+  },
+  "functionalRunnerExitCode": 0,
+  "buildExitCode": 0,
+  "zapProcessExitCode": null,
+  "coverage": {
+    "operationCount": 58,
+    "pairs": [
+      "DELETE /api/products/prod-1796322611854",
+      "GET /api/audit/logs",
+      "GET /api/bi/dim_productos",
+      "GET /api/bi/fact_ventas",
+      "GET /api/health",
+      "GET /api/inventory/movements",
+      "GET /api/monitoring/alerts",
+      "GET /api/monitoring/logs",
+      "GET /api/monitoring/metrics",
+      "GET /api/products",
+      "GET /api/products/prod-1796322611028",
+      "GET /api/products/prod-1796322629317",
+      "GET /api/sales",
+      "POST /api/auth/login",
+      "POST /api/customers",
+      "POST /api/products",
+      "POST /api/purchase-orders",
+      "POST /api/purchase-orders/oc-1796322611536-757/receive",
+      "POST /api/quotes",
+      "POST /api/quotes/quote-1796322611255/convert-to-sale",
+      "POST /api/quotes/quote-1796322611666/convert-to-sale",
+      "POST /api/sales",
+      "POST /api/suppliers",
+      "PUT /api/customers/cust-1796322610705",
+      "PUT /api/suppliers/sup-1796322610822"
+    ],
+    "observedStatus": {
+      "200": 26,
+      "201": 11,
+      "400": 13,
+      "401": 1,
+      "403": 1,
+      "502": 4,
+      "503": 2
+    },
+    "networkNote": "Four 502 responses were reported by the proxy while the API was being restarted in the planned incident."
+  },
+  "alertInstances": [
+    {
+      "pluginId": "10111",
+      "alert": "Authentication Request Identified",
+      "risk": "Informational",
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "pluginId": "10111",
+      "alert": "Authentication Request Identified",
+      "risk": "Informational",
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "pluginId": "10112",
+      "alert": "Session Management Response Identified",
+      "risk": "Informational",
+      "method": "POST",
+      "path": "/api/auth/login"
+    },
+    {
+      "pluginId": "10112",
+      "alert": "Session Management Response Identified",
+      "risk": "Informational",
+      "method": "POST",
+      "path": "/api/auth/login"
+    }
+  ],
+  "operationalEvents": [
+    {
+      "level": "WARN",
+      "event": "Firefox binary unavailable in SeleniumManager"
+    },
+    {
+      "level": "ERROR",
+      "event": "Client Integration could not create the Firefox zap-client-profile"
+    }
+  ]
+}

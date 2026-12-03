@@ -27,13 +27,11 @@ git rev-parse HEAD
    - `p0-purchase-orders.test.mjs`: rechazo de 16 payloads inválidos (cantidades no numéricas, negativos, fechas/estados inválidos) y ciclo completo crear → editar → recibir.
 
 ### Bloque 2 — Seguridad OWASP ZAP y RBAC Multi-Rol (90 s)
-1. Abrir `reports/final/zap-report-final.html` y mostrar las estadísticas de cobertura:
-   - **52 endpoints autenticados** (`GET` 59%, `POST` 21%, `PUT` 11%, `DELETE` 7%) en escaneo **activo + pasivo** sin desactivar ninguna regla.
-   - **0 vulnerabilidades Altas, 0 Medias**.
+1. Abrir el reporte original `reports/final/zap-report-final.html`. ZAP registró **52 endpoints**, cuatro métodos HTTP y **0 alertas altas, 0 medias**. Mostrar también los **36 errores internos, 3 advertencias y 1 fallo de red** en su JSON. Explicar que la finalización del análisis activo y el SHA evaluado en esa corrida no están verificados.
 2. Explicar brevemente las dos alertas Altas detectadas al activar el escaneo sobre escritura y cómo se corrigieron en código real:
    - `40018` en `PUT /api/settings` (`website`) → `validateWebsiteUrl` (`new URL`, solo `http:`/`https:`).
    - `6` en `POST /api/customers` y `/suppliers` (`taxId`) → `validateTaxId` compatible con RUC/DNI/CE/Pasaporte.
-3. Mostrar `reports/final/rbac-matrix-final.json`: **98/98 controles aprobados** entre 5 roles y `x-api-key` de Power BI.
+3. Mostrar las **98/98 comprobaciones RBAC y BI** en `reports/final/rbac-matrix-final.json`. Presentar aparte la [revalidación pasiva](owasp-pasivo/resultado.html) ligada al SHA auditado.
 
 ### Bloque 3 — Monitoreo Operativo y Ciclo de Incidente (90 s)
 1. Ejecutar en vivo (opcional, ~22 s) o mostrar `reports/final/incident-demo-evidence.json`:

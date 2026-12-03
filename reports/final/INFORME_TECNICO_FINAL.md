@@ -13,12 +13,16 @@ La versión candidata definitiva (`final/release-candidate`) consolida sobre la 
 
 ### Resultados Clave Verificados
 
+La [matriz oficial de trazabilidad](TRAZABILIDAD_FINAL.md) conserva la numeración del Product Backlog APF3 y registra las comprobaciones pendientes.
+
+La [validación del cierre de observaciones](VALIDACION_OBSERVACIONES.txt) conserva las **59/59 pruebas aprobadas**, lint y build con salida `0`, más seis comprobaciones del runner de ZAP con un proceso simulado.
+
 | Dimensión | Resultado Verificado | Evidencia |
 |---|---|---|
 | **Pruebas automatizadas (`npm test`)** | **58/58 aprobadas (0 fallos)** en `26.49 s` sobre Replica Set local | `reports/final/test-results.txt` |
 | **Lint TypeScript (`npm run lint`)** | **0 errores** (`frontend` + `backend`) | Ejecución `tsc --noEmit` |
 | **Build de producción (`npm run build`)** | **0 errores** (`backend` esbuild `248.6 kB`, `frontend` Vite `6.4.6`) | Ejecución `npm run build` |
-| **OWASP ZAP 2.17.1 (Activo + Pasivo)** | **0 Altas, 0 Medias**, 2 Bajas, 1 Informativa sobre **52 endpoints** (`GET` 59%, `POST` 21%, `PUT` 11%, `DELETE` 7%) | `reports/final/zap-report-final.html`, `zap-report-final.json` |
+| **OWASP ZAP 2.17.1** | El original muestra **0 altas, 0 medias**, 2 bajas, 1 informativa y **52 endpoints**. El análisis activo conserva una observación sobre los errores de ejecución y el SHA. | [Informe OWASP y revalidación pasiva](INFORME_OWASP.md) |
 | **Control de acceso RBAC + Power BI** | **98/98 verificaciones aprobadas** (5 actores: `anonymous`, `admin`, `warehouse`, `cashier`, `collaborator` + `x-api-key`) | `reports/final/rbac-matrix-final.json` |
 | **Gestión de incidentes (7 etapas)** | Ciclo completo (`INC-2026-001`) ejecutado y recuperado en **`22.12 s`** en Replica Set aislado | `reports/final/incident-demo-evidence.json`, `REGISTRO_INCIDENTES.md` |
 | **Continuidad (Respaldo y Restauración)** | Recuperación verificada en **`10.81 s`**, 5 colecciones / 5 documentos / 7 índices íntegros (SHA-256) | `reports/final/continuidad/resultado-continuidad.json` |

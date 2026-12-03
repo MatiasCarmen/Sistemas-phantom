@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -23,6 +23,7 @@ const tempZapDir = mkdtempSync(join(tmpdir(), 'phantom-zap-plan-'));
 
 let mongodProc = null;
 let apiServer = null;
+let db;
 
 async function waitForPrimary(timeoutMs = 20000) {
   const directUri = `mongodb://127.0.0.1:${MONGO_PORT}/?directConnection=true`;
@@ -80,7 +81,7 @@ async function run() {
     process.env.LOG_DIR = join(tempZapDir, 'logs');
 
     const { createApp } = await import('../../backend/src/app.ts');
-    const { db } = await import('../../backend/src/dataStore.ts');
+    ({ db } = await import('../../backend/src/dataStore.ts'));
     const { signAuthToken } = await import('../../backend/src/security.ts');
 
     await db.initialize();
@@ -290,7 +291,7 @@ async function run() {
         - http://127.0.0.1:${API_PORT}/api/auth/logout
         - http://127.0.0.1:${API_PORT}/api/system/reset-demo
   parameters:
-    failOnError: false
+    failOnError: true
     failOnWarning: false
     progressToStdout: true
 
@@ -359,17 +360,30 @@ ${requestsYaml}
     writeFileSync(planPath, zapPlanYaml, 'utf8');
     console.log('[ZAP-Runner] Executing OWASP ZAP Automation Framework with', requests.length, 'multi-method requests...');
 
-    const zapCode = await new Promise((resolveExit) => {
+    const zapStartedAt = Date.now();
+    const zapCode = await new Promise((resolveExit, rejectExit) => {
       const zapProc = spawn('cmd.exe', ['/c', ZAP_BAT, '-cmd', '-dir', zapHomeDir, '-autorun', planPath], {
         cwd: 'C:\\Program Files\\ZAP\\Zed Attack Proxy',
         stdio: 'inherit',
       });
-      zapProc.on('exit', (code) => resolveExit(code ?? 1));
+      zapProc.once('error', rejectExit);
+      zapProc.once('close', (code, signal) => {
+        if (signal) console.error('[ZAP-Runner] ZAP terminated by signal:', signal);
+        resolveExit(code ?? 1);
+      });
     });
     console.log('[ZAP-Runner] ZAP exited with code:', zapCode);
+    if (zapCode !== 0) {
+      process.exitCode = zapCode;
+      return;
+    }
 
     const jsonReportPath = join(REPORTS_FINAL_DIR, 'zap-report-final.json');
-    if (existsSync(jsonReportPath)) {
+    const htmlReportPath = join(REPORTS_FINAL_DIR, 'zap-report-final.html');
+    const currentReports = [jsonReportPath, htmlReportPath].every(
+      path => (statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0) >= zapStartedAt,
+    );
+    if (currentReports) {
       const report = JSON.parse(readFileSync(jsonReportPath, 'utf8'));
       const insights = report.insights || [];
       const methodInsights = insights.filter((i) => i.key?.startsWith('insight.endpoint.method.') || i.key === 'insight.endpoint.total');
@@ -383,20 +397,23 @@ ${requestsYaml}
       console.log('[ZAP-Runner] Alerts by Risk:', JSON.stringify(byRisk, null, 2));
       console.log('[ZAP-Runner] Alert List:', alerts.map((a) => `${a.pluginid} [${a.riskdesc}] ${a.name} (${a.count})`));
     } else {
-      console.error('[ZAP-Runner] Missing zap-report-final.json!');
+      console.error('[ZAP-Runner] Missing JSON or HTML report from this execution!');
       process.exitCode = 1;
     }
 
-    await db.close();
   } finally {
     if (apiServer) await new Promise((r) => apiServer.close(r));
-    await stopProc(mongodProc);
-    rmSync(tempMongoDir, { recursive: true, force: true });
-    rmSync(tempZapDir, { recursive: true, force: true });
+    try {
+      await db?.close();
+    } finally {
+      await stopProc(mongodProc);
+      rmSync(tempMongoDir, { recursive: true, force: true });
+      rmSync(tempZapDir, { recursive: true, force: true });
+    }
   }
 }
 
 run().catch((err) => {
   console.error('[ZAP-Runner] Fatal error:', err);
-  process.exit(1);
+  process.exitCode ||= 1;
 });

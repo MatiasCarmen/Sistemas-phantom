@@ -2,9 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 process.env.JWT_SECRET = 'test-secret-with-at-least-32-characters-long';
-import { hashPassword, verifyPassword, signAuthToken, verifyAuthToken, revokeAuthToken, revokeUserSessions, revokeAllSessions, isScryptPasswordHash } from './security.ts';
+import { assertSecurityConfig, hashPassword, verifyPassword, signAuthToken, verifyAuthToken, revokeAuthToken, revokeUserSessions, revokeAllSessions, isScryptPasswordHash } from './security.ts';
 import { loginRateLimit } from './loginRateLimit.ts';
 import { initialUsers } from './initialData.ts';
+
+test('rechaza el marcador JWT_SECRET documentado al validar la configuración de arranque', () => {
+  const previousSecret = process.env.JWT_SECRET;
+  try {
+    process.env.JWT_SECRET = '<generar>';
+    assert.throws(() => assertSecurityConfig(), /JWT_SECRET/);
+  } finally {
+    process.env.JWT_SECRET = previousSecret;
+  }
+});
 
 test('todos los usuarios iniciales y del reset tienen hashes scrypt válidos', () => {
   assert.equal(initialUsers.length, 5);

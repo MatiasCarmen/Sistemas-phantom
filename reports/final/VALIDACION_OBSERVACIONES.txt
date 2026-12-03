@@ -1,0 +1,713 @@
+Validación del cierre de observaciones de Phantom ERP
+
+{
+  "parentCommitTested": "bb18ae60b4bfe13ca28cfaa8b661c58ca121772e",
+  "originalExecutionStartedUtc": "2026-12-03T18:35:35.362Z",
+  "environment": "Replica Set MongoDB en loopback con datos sintéticos",
+  "suite": {
+    "passed": 59,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "lint": {
+    "exitCode": 0
+  },
+  "build": {
+    "exitCode": 0
+  },
+  "startupWithPlaceholder": {
+    "exitCode": 1,
+    "invalidSecretReported": true
+  },
+  "zapExitRegressions": {
+    "passed": 6,
+    "failed": 0,
+    "exitCode": 0,
+    "scope": "Proceso simulado, sin escaneo de red"
+  },
+  "testedFileSha256": {
+    "backend/src/security.test.mjs": "e0a2dda166acec7bf4b4d4eab5fd05b2c4f47911aa1feed4592aa4fbfd778fb7",
+    "scripts/security/run-owasp-zap-full.mjs": "6fc5b95ccb24ca9526861cfc8cf9e94af44482580e8a85af45d93dc61323acde",
+    "scripts/security/zap-runner-exit.test.mjs": "36efee8115e113f0dc87f5e4bd59036ffef6ea523b701c78d035290de991740f"
+  }
+}
+
+== test.log ==
+
+> sistema-de-inventario-cotizacion-y-ventas@1.0.0 test
+> npm test --prefix backend
+
+
+> backend@1.0.0 test
+> node --import tsx --test src/*.test.mjs
+
+TAP version 13
+# {"timestamp":"2026-12-03T18:35:39.881Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.reconnected","durationMs":9,"message":"Conexión con MongoDB recuperada automáticamente"}
+# {"timestamp":"2026-12-03T18:35:39.909Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.connected","durationMs":61.37,"message":"Conexión establecida con MongoDB","metadata":{"database":"phantom_api_security_fc27ce2d247d4e25b0dfe35fe8122000"}}
+# {"timestamp":"2026-12-03T18:35:40.601Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"3bd5491a-47c7-4736-ab22-028644a491b0","method":"GET","path":"/api/products","statusCode":401,"durationMs":4.42}
+# {"timestamp":"2026-12-03T18:35:40.604Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"60eeedc7-6514-4efb-859b-9975b4b81b4d","method":"GET","path":"/api/users","statusCode":401,"durationMs":1.02}
+# {"timestamp":"2026-12-03T18:35:40.607Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"e43dfec1-825b-4b07-8130-5f66df8d4222","method":"GET","path":"/api/system/raw-db","statusCode":401,"durationMs":0.65}
+# {"timestamp":"2026-12-03T18:35:40.610Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"a60f4c98-c038-4745-8093-31cb64d0d3dc","method":"GET","path":"/api/health","statusCode":200,"durationMs":18.09}
+# Subtest: requiere autenticación para endpoints sensibles y conserva health público
+ok 1 - requiere autenticación para endpoints sensibles y conserva health público
+  ---
+  duration_ms: 758.8036
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.627Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"26d66109-15eb-4932-a584-e60ed16e5949","method":"GET","path":"/api/health","statusCode":200,"durationMs":3.39}
+# Subtest: no refleja orígenes CORS no autorizados
+ok 2 - no refleja orígenes CORS no autorizados
+  ---
+  duration_ms: 8.9576
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.635Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"130ac878-b380-4d0d-8583-aac6b63ce848","method":"GET","path":"/api/health","statusCode":200,"durationMs":2.88}
+# Subtest: incluye cabeceras HTTP de seguridad y oculta X-Powered-By
+ok 3 - incluye cabeceras HTTP de seguridad y oculta X-Powered-By
+  ---
+  duration_ms: 7.5166
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.643Z","level":"WARN","service":"phantom-erp-backend","event":"security.access_denied","requestId":"a97b173a-6eb2-458d-a7ba-b63189fc444d","method":"GET","path":"/api/database/mysql-script","statusCode":403,"message":"Acceso administrativo denegado","metadata":{"actorId":"usr-almacen-1","actorRole":"warehouse","requiredRole":"admin"}}
+# {"timestamp":"2026-12-03T18:35:40.645Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"a97b173a-6eb2-458d-a7ba-b63189fc444d","method":"GET","path":"/api/database/mysql-script","statusCode":403,"durationMs":4.4}
+# {"timestamp":"2026-12-03T18:35:40.672Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"95146114-d40d-4d46-8e12-cb4661693dad","method":"GET","path":"/api/database/mysql-script","statusCode":200,"durationMs":23.84}
+# {"timestamp":"2026-12-03T18:35:40.679Z","level":"WARN","service":"phantom-erp-backend","event":"security.access_denied","requestId":"2a28c3e1-00e1-4f9c-8d1b-c865ddea065b","method":"GET","path":"/api/database/status","statusCode":403,"message":"Permiso insuficiente: canManageSettings","metadata":{"actorId":"usr-cajero-1","actorRole":"cashier","requiredPermission":"canManageSettings"}}
+# {"timestamp":"2026-12-03T18:35:40.681Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"2a28c3e1-00e1-4f9c-8d1b-c865ddea065b","method":"GET","path":"/api/database/status","statusCode":403,"durationMs":2.48}
+# {"timestamp":"2026-12-03T18:35:40.686Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"8da74608-fb67-434a-9faa-9c212cd45204","method":"GET","path":"/api/database/status","statusCode":200,"durationMs":1.51}
+# {"timestamp":"2026-12-03T18:35:40.720Z","level":"WARN","service":"phantom-erp-backend","event":"security.access_denied","requestId":"83dd7112-1b0d-485b-ba53-8bb378c555be","method":"POST","path":"/api/uploads/product-image","statusCode":403,"message":"Permiso insuficiente: canManageInventory","metadata":{"actorId":"usr-cajero-1","actorRole":"cashier","requiredPermission":"canManageInventory"}}
+# {"timestamp":"2026-12-03T18:35:40.722Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"83dd7112-1b0d-485b-ba53-8bb378c555be","method":"POST","path":"/api/uploads/product-image","statusCode":403,"durationMs":28.62}
+# {"timestamp":"2026-12-03T18:35:40.728Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"7d574484-ac08-4a02-95f7-0ef9bb54f28a","method":"POST","path":"/api/uploads/product-image","statusCode":400,"durationMs":1.88}
+# {"timestamp":"2026-12-03T18:35:40.733Z","level":"WARN","service":"phantom-erp-backend","event":"security.access_denied","requestId":"a98fd4c7-3343-4974-902d-b4a8a7e02309","method":"DELETE","path":"/api/purchase-orders/nonexistent","statusCode":403,"message":"Permiso insuficiente: canDeleteRecords","metadata":{"actorId":"usr-almacen-1","actorRole":"warehouse","requiredPermission":"canDeleteRecords"}}
+# {"timestamp":"2026-12-03T18:35:40.735Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"a98fd4c7-3343-4974-902d-b4a8a7e02309","method":"DELETE","path":"/api/purchase-orders/nonexistent","statusCode":403,"durationMs":4.05}
+# {"timestamp":"2026-12-03T18:35:40.740Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"f21af927-d266-4646-97e9-46cf4599d6ab","method":"POST","path":"/api/products","statusCode":400,"durationMs":2.51}
+# {"timestamp":"2026-12-03T18:35:40.750Z","level":"ERROR","service":"phantom-erp-backend","event":"monitoring.alert.triggered","message":"Alerta crítica DB_DISCONNECTED activada por caída de MongoDB","metadata":{"code":"DB_DISCONNECTED","detectedAt":"2026-12-03T18:35:40.749Z"}}
+# {"timestamp":"2026-12-03T18:35:40.751Z","level":"WARN","service":"phantom-erp-backend","event":"db.mongo.disconnected","message":"Conexión con MongoDB cerrada"}
+# Subtest: aplica RBAC estricto en endpoints sensibles y valida contenido de carga
+ok 4 - aplica RBAC estricto en endpoints sensibles y valida contenido de carga
+  ---
+  duration_ms: 105.5567
+  type: 'test'
+  ...
+# Subtest: registra creación, modificación y eliminación con valores anteriores y nuevos
+ok 5 - registra creación, modificación y eliminación con valores anteriores y nuevos
+  ---
+  duration_ms: 4.3661
+  type: 'test'
+  ...
+# Subtest: redacta contraseñas y tokens en los valores auditados
+ok 6 - redacta contraseñas y tokens en los valores auditados
+  ---
+  duration_ms: 0.5653
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.089Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.reconnected","durationMs":2,"message":"Conexión con MongoDB recuperada automáticamente"}
+# {"timestamp":"2026-12-03T18:35:40.095Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.connected","durationMs":11.3,"message":"Conexión establecida con MongoDB","metadata":{"database":"phantom_security_43af3f42b11d43a1b2ae0aebff07db84"}}
+# {"timestamp":"2026-12-03T18:35:41.353Z","level":"ERROR","service":"phantom-erp-backend","event":"monitoring.alert.triggered","message":"Alerta crítica DB_DISCONNECTED activada por caída de MongoDB","metadata":{"code":"DB_DISCONNECTED","detectedAt":"2026-12-03T18:35:41.353Z"}}
+# {"timestamp":"2026-12-03T18:35:41.356Z","level":"WARN","service":"phantom-erp-backend","event":"db.mongo.disconnected","message":"Conexión con MongoDB cerrada"}
+# {"timestamp":"2026-12-03T18:35:41.379Z","level":"INFO","service":"phantom-erp-backend","event":"monitoring.alert.resolved","message":"Alerta DB_DISCONNECTED resuelta tras recuperación de MongoDB","metadata":{"code":"DB_DISCONNECTED","recoveredAt":"2026-12-03T18:35:41.379Z"}}
+# {"timestamp":"2026-12-03T18:35:41.381Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.reconnected","durationMs":1,"message":"Conexión con MongoDB recuperada automáticamente"}
+# {"timestamp":"2026-12-03T18:35:41.388Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.connected","durationMs":27.5,"message":"Conexión establecida con MongoDB","metadata":{"database":"phantom_security_43af3f42b11d43a1b2ae0aebff07db84"}}
+# {"timestamp":"2026-12-03T18:35:41.691Z","level":"INFO","service":"phantom-erp-backend","event":"auth.login.success","requestId":"717e9258-1358-4fd3-9496-ae74a58b982d","method":"POST","path":"/api/auth/login","statusCode":200,"message":"Inicio de sesión exitoso","metadata":{"userId":"security-admin","role":"admin"}}
+# {"timestamp":"2026-12-03T18:35:41.698Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"717e9258-1358-4fd3-9496-ae74a58b982d","method":"POST","path":"/api/auth/login","statusCode":200,"durationMs":187.34}
+# {"timestamp":"2026-12-03T18:35:41.719Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"882487f5-05be-46fe-82fd-6b1812c62aaa","method":"GET","path":"/api/auth/me","statusCode":200,"durationMs":3.41}
+# {"timestamp":"2026-12-03T18:35:41.848Z","level":"INFO","service":"phantom-erp-backend","event":"auth.login.success","requestId":"55d7e1f5-2939-429c-a974-c5f344bea45a","method":"POST","path":"/api/auth/login","statusCode":200,"message":"Inicio de sesión exitoso","metadata":{"userId":"security-legacy","role":"collaborator"}}
+# {"timestamp":"2026-12-03T18:35:41.851Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"55d7e1f5-2939-429c-a974-c5f344bea45a","method":"POST","path":"/api/auth/login","statusCode":200,"durationMs":125.16}
+# {"timestamp":"2026-12-03T18:35:41.857Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"32d5d386-43dd-4b76-b2dc-ddab70a04996","method":"GET","path":"/api/auth/me","statusCode":200,"durationMs":1.43}
+# Subtest: login válido con scrypt y legado sin cambiar contraseñas existentes
+ok 7 - login válido con scrypt y legado sin cambiar contraseñas existentes
+  ---
+  duration_ms: 1811.3571
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:41.926Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"1bd87b1e-c706-458b-8a81-b08aa14c2868","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"security-admin"}}
+# {"timestamp":"2026-12-03T18:35:41.929Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"1bd87b1e-c706-458b-8a81-b08aa14c2868","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":64.03}
+# {"timestamp":"2026-12-03T18:35:42.007Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"5f050e07-867d-4262-996e-98f3f150933d","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:42.010Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"5f050e07-867d-4262-996e-98f3f150933d","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":64.37}
+# {"timestamp":"2026-12-03T18:35:42.070Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"a14f3082-eb8b-4c54-9806-3126dca2c6db","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"security-missing"}}
+# {"timestamp":"2026-12-03T18:35:42.071Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"a14f3082-eb8b-4c54-9806-3126dca2c6db","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":54.78}
+# {"timestamp":"2026-12-03T18:35:42.119Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"7b49faea-4322-45b8-96f5-c4e45cda3d2e","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"security-inactive"}}
+# {"timestamp":"2026-12-03T18:35:42.121Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"7b49faea-4322-45b8-96f5-c4e45cda3d2e","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":47.73}
+# {"timestamp":"2026-12-03T18:35:42.126Z","level":"WARN","service":"phantom-erp-backend","event":"monitoring.threshold.auth_failure_burst","requestId":"9a1ddf18-361b-4418-9e4f-b170b4df1414","message":"Umbral alcanzado: múltiples fallos de autenticación en ventana de 5 minutos","metadata":{"countInWindow":5,"threshold":5}}
+# {"timestamp":"2026-12-03T18:35:42.127Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"9a1ddf18-361b-4418-9e4f-b170b4df1414","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Formato de credenciales inválido"}
+# {"timestamp":"2026-12-03T18:35:42.129Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"9a1ddf18-361b-4418-9e4f-b170b4df1414","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":3.35}
+# {"timestamp":"2026-12-03T18:35:42.134Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"b8b37020-ec91-4fc2-9f56-eb128fe0373f","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Formato de credenciales inválido"}
+# {"timestamp":"2026-12-03T18:35:42.136Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"b8b37020-ec91-4fc2-9f56-eb128fe0373f","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":2.51}
+# Subtest: login inválido, ausente e inactivo usan la misma respuesta genérica
+ok 8 - login inválido, ausente e inactivo usan la misma respuesta genérica
+  ---
+  duration_ms: 276.1567
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.141Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"dc8bfae2-1c36-4f51-931f-1f3cc49b9ae7","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":1.14}
+# {"timestamp":"2026-12-03T18:35:42.145Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"dc0b6478-eb96-4407-8a6c-8c1e5c5f8b70","method":"GET","path":"/api/products","statusCode":401,"durationMs":0.55}
+# Subtest: usuarios inactivos no acceden a me ni endpoints protegidos
+ok 9 - usuarios inactivos no acceden a me ni endpoints protegidos
+  ---
+  duration_ms: 8.1064
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.149Z","level":"INFO","service":"phantom-erp-backend","event":"auth.logout","requestId":"358b28a5-b662-4514-b949-0c281734de82","method":"POST","path":"/api/auth/logout","statusCode":200,"metadata":{"userId":"security-worker"}}
+# {"timestamp":"2026-12-03T18:35:42.151Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"358b28a5-b662-4514-b949-0c281734de82","method":"POST","path":"/api/auth/logout","statusCode":200,"durationMs":2.92}
+# {"timestamp":"2026-12-03T18:35:42.153Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"529c69ae-4d49-4c3b-bb65-0a50c9786ef6","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":0.57}
+# {"timestamp":"2026-12-03T18:35:42.156Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"45b0cee6-bd9c-467c-bfc7-8bc72284bbb8","method":"GET","path":"/api/products","statusCode":401,"durationMs":0.74}
+# {"timestamp":"2026-12-03T18:35:42.160Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"22c828de-d09f-459d-98e7-3db13693117e","method":"GET","path":"/api/auth/me","statusCode":200,"durationMs":0.92}
+# Subtest: logout revoca una sesión y conserva las demás
+ok 10 - logout revoca una sesión y conserva las demás
+  ---
+  duration_ms: 16.0546
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.165Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"dab938f1-f339-41f0-8b76-5c7bc520f829","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":0.69}
+# {"timestamp":"2026-12-03T18:35:42.169Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"2a03d9ed-e86d-4c18-b005-f6906c8109b3","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":0.48}
+# {"timestamp":"2026-12-03T18:35:42.171Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"ea2c4631-039c-4333-819b-815808cb9673","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":0.55}
+# {"timestamp":"2026-12-03T18:35:42.174Z","level":"WARN","service":"phantom-erp-backend","event":"security.access_denied","requestId":"a7ad4c8f-bd44-438d-a77c-758725cc4ffb","method":"GET","path":"/api/users","statusCode":403,"message":"Acceso administrativo denegado","metadata":{"actorId":"security-worker","actorRole":"collaborator","requiredRole":"admin"}}
+# {"timestamp":"2026-12-03T18:35:42.175Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"a7ad4c8f-bd44-438d-a77c-758725cc4ffb","method":"GET","path":"/api/users","statusCode":403,"durationMs":1.53}
+# Subtest: rechaza tokens manipulados, expirados y sesiones no registradas
+ok 11 - rechaza tokens manipulados, expirados y sesiones no registradas
+  ---
+  duration_ms: 13.8707
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.180Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"34d3da81-2207-4ba8-b7e8-814f573a4859","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.97}
+# {"timestamp":"2026-12-03T18:35:42.184Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"9eb3adbe-8bce-48e9-97d8-b8d515393bd1","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.28}
+# {"timestamp":"2026-12-03T18:35:42.187Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"27480ab7-663e-4510-95db-bfb02a1b1341","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.18}
+# {"timestamp":"2026-12-03T18:35:42.190Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"1aa88044-7098-4a1f-8bb9-ffbca9413295","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.15}
+# {"timestamp":"2026-12-03T18:35:42.194Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"dc2389ed-e12b-4c46-ba24-32bf9ee3f5bd","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.34}
+# {"timestamp":"2026-12-03T18:35:42.197Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"f1b5f3ed-e7f8-45ee-b346-ee41680ef2aa","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.12}
+# {"timestamp":"2026-12-03T18:35:42.200Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"436fa847-342f-4e02-90ee-116c352ea0e2","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.12}
+# {"timestamp":"2026-12-03T18:35:42.203Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"a5fb7f5c-dae4-453a-862c-7511d7e7100b","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.05}
+# {"timestamp":"2026-12-03T18:35:42.326Z","level":"INFO","service":"phantom-erp-backend","event":"ops.user.created","requestId":"5b78eb25-3f85-48f1-ad84-f9127ffbbead","method":"POST","path":"/api/users","statusCode":201,"metadata":{"userId":"usr-3653e117c88a5ba7e16bb1e37b8ebace","role":"collaborator"}}
+# {"timestamp":"2026-12-03T18:35:42.327Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"5b78eb25-3f85-48f1-ad84-f9127ffbbead","method":"POST","path":"/api/users","statusCode":201,"durationMs":121.96}
+# {"timestamp":"2026-12-03T18:35:42.332Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"0b50e5b0-f6d5-42ab-936f-260ef0a00af7","method":"PUT","path":"/api/users/usr-3653e117c88a5ba7e16bb1e37b8ebace","statusCode":400,"durationMs":2.33}
+# {"timestamp":"2026-12-03T18:35:42.336Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"1c60d1f5-2496-47c0-ad84-b768efb415dd","method":"PUT","path":"/api/users/usr-3653e117c88a5ba7e16bb1e37b8ebace","statusCode":400,"durationMs":1.57}
+# {"timestamp":"2026-12-03T18:35:42.340Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"6ad560d2-2f0c-4f22-bddf-b618ea8f7024","method":"PUT","path":"/api/users/usr-3653e117c88a5ba7e16bb1e37b8ebace","statusCode":400,"durationMs":1.27}
+# {"timestamp":"2026-12-03T18:35:42.343Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"b215909e-9f6b-4073-aa76-13f5edcb1c4d","method":"PUT","path":"/api/users/usr-3653e117c88a5ba7e16bb1e37b8ebace","statusCode":400,"durationMs":1.25}
+# {"timestamp":"2026-12-03T18:35:42.348Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"0228b0c6-832f-4f54-9333-78ef5af2a180","method":"PUT","path":"/api/users/usr-3653e117c88a5ba7e16bb1e37b8ebace","statusCode":400,"durationMs":1.19}
+# Subtest: valida datos, contraseñas, roles, estados y permisos al crear y editar
+ok 12 - valida datos, contraseñas, roles, estados y permisos al crear y editar
+  ---
+  duration_ms: 174.7672
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.354Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"346fea2d-6770-414f-8f6c-4c0b8bf1bfb6","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.33}
+# {"timestamp":"2026-12-03T18:35:42.357Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"7115d15f-8931-43b0-8a39-e1175bfa326e","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.25}
+# {"timestamp":"2026-12-03T18:35:42.361Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"114643fc-c72f-4f01-ae7b-f79dcbe22889","method":"POST","path":"/api/users","statusCode":400,"durationMs":1.36}
+# {"timestamp":"2026-12-03T18:35:42.368Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"be6ce173-22e3-4c44-a5cb-1b075890b8f9","method":"PUT","path":"/api/users/security-worker","statusCode":400,"durationMs":1.19}
+# Subtest: previene duplicados de username y email, incluso cruzados y con mayúsculas
+ok 13 - previene duplicados de username y email, incluso cruzados y con mayúsculas
+  ---
+  duration_ms: 18.1304
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.410Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"3c9c0e6b-f681-4071-b620-c791ea54d832","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":38.89}
+# Subtest: mass assignment conserva campos internos y recalcula etiqueta de rol
+ok 14 - mass assignment conserva campos internos y recalcula etiqueta de rol
+  ---
+  duration_ms: 41.9226
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.414Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"48943b22-78d0-44e4-b396-039f5b87e690","method":"DELETE","path":"/api/users/security-admin","statusCode":400,"durationMs":1.29}
+# {"timestamp":"2026-12-03T18:35:42.417Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"e39a2e8d-445f-4be2-ae2c-42b99fcff590","method":"PUT","path":"/api/users/security-admin","statusCode":400,"durationMs":1.17}
+# {"timestamp":"2026-12-03T18:35:42.421Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"4b7b717a-46ba-44a4-82a7-a4e93a057096","method":"PUT","path":"/api/users/security-admin","statusCode":400,"durationMs":1.1}
+# {"timestamp":"2026-12-03T18:35:42.424Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"2eeb9f4b-8b6e-4a7a-85e9-98d828b351b4","method":"PUT","path":"/api/users/security-admin","statusCode":400,"durationMs":1.19}
+# {"timestamp":"2026-12-03T18:35:42.428Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"1cf61268-fd2e-47f2-a106-6ca8b80bfc7e","method":"PUT","path":"/api/users/security-admin","statusCode":400,"durationMs":1.08}
+# {"timestamp":"2026-12-03T18:35:42.431Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"7e6118b1-1bf2-45f3-aa16-04a589b91037","method":"PUT","path":"/api/users/security-admin","statusCode":400,"durationMs":1.11}
+# {"timestamp":"2026-12-03T18:35:42.433Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"8a1c3fb2-0be0-4abe-bf13-22f511136c34","method":"GET","path":"/api/auth/me","statusCode":200,"durationMs":0.5}
+# Subtest: no permite eliminar, degradar, desactivar ni quitar permisos esenciales al último administrador activo
+ok 15 - no permite eliminar, degradar, desactivar ni quitar permisos esenciales al último administrador activo
+  ---
+  duration_ms: 22.8844
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.473Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"c72770be-d7c2-4a09-9ddb-e9efb2fb1f4c","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":37.03}
+# {"timestamp":"2026-12-03T18:35:42.517Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"68234147-c4f3-45bb-92a0-6161ebd21d2a","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":41.59}
+# {"timestamp":"2026-12-03T18:35:42.520Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"dfe70657-3776-4c01-a5dd-31290ec677a5","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":0.51}
+# {"timestamp":"2026-12-03T18:35:42.614Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"a6770e1f-e237-4944-9aac-63f8db707a4e","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":91.84}
+# {"timestamp":"2026-12-03T18:35:42.656Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"e0ae857d-097f-4e38-b817-c5af3233c829","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":39.47}
+# {"timestamp":"2026-12-03T18:35:42.659Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"a7dbc838-6a5d-4ab2-bcbe-238b92e30b6f","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":0.51}
+# {"timestamp":"2026-12-03T18:35:42.692Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"1b8c9bbe-be40-477e-a827-c4260d8c7514","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":29.81}
+# {"timestamp":"2026-12-03T18:35:42.719Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"6201b7df-ac2e-4ecc-8157-c87b103fe403","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":25.24}
+# {"timestamp":"2026-12-03T18:35:42.721Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"ec1d39ea-5533-4bff-baa9-413c1c441027","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":0.41}
+# {"timestamp":"2026-12-03T18:35:42.756Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"4f4686d6-d981-43b1-8211-9c5e49a293da","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":32.95}
+# {"timestamp":"2026-12-03T18:35:42.788Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"ee2fe2fa-2f37-44f1-8af2-4fc9a8f43b16","method":"PUT","path":"/api/users/security-worker","statusCode":200,"durationMs":29.17}
+# {"timestamp":"2026-12-03T18:35:42.790Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"a7d8ffb5-f10b-4660-93e7-b20ca89ba460","method":"GET","path":"/api/auth/me","statusCode":401,"durationMs":0.42}
+# Subtest: desactivar revoca tokens incluso después de reactivar; contraseña, rol y permisos también revocan
+ok 16 - desactivar revoca tokens incluso después de reactivar; contraseña, rol y permisos también revocan
+  ---
+  duration_ms: 357.5645
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:42.844Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"a40af343-0e1c-4b0f-ae5c-d8648385c9e9","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:42.846Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"a40af343-0e1c-4b0f-ae5c-d8648385c9e9","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":48.87}
+# {"timestamp":"2026-12-03T18:35:42.894Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"61e4a351-58d1-43b6-823f-6a00159a6455","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:42.895Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"61e4a351-58d1-43b6-823f-6a00159a6455","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":46.02}
+# {"timestamp":"2026-12-03T18:35:42.942Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"47977eac-1977-46bb-a16d-1026093770f1","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:42.943Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"47977eac-1977-46bb-a16d-1026093770f1","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":45.66}
+# {"timestamp":"2026-12-03T18:35:42.988Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"e54b239a-0e70-44c2-a83a-27c51d9a0cf7","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:42.989Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"e54b239a-0e70-44c2-a83a-27c51d9a0cf7","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":44.07}
+# {"timestamp":"2026-12-03T18:35:43.043Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"df473788-7b95-400f-8373-be0496c148a8","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:43.045Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"df473788-7b95-400f-8373-be0496c148a8","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":50.17}
+# {"timestamp":"2026-12-03T18:35:43.091Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"2f411841-80d2-4cb9-9702-f38497135d0b","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:43.093Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"2f411841-80d2-4cb9-9702-f38497135d0b","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":45.33}
+# {"timestamp":"2026-12-03T18:35:43.140Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"d0a5e102-4035-4de3-b059-4183c694636b","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:43.141Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"d0a5e102-4035-4de3-b059-4183c694636b","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":45.95}
+# {"timestamp":"2026-12-03T18:35:43.186Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"bd53fd8c-c162-4cdc-87cd-886f881276c7","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:43.187Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"bd53fd8c-c162-4cdc-87cd-886f881276c7","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":43.28}
+# {"timestamp":"2026-12-03T18:35:43.233Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"57341746-b3c6-49a9-9d92-3539d4f1bbb0","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:43.235Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"57341746-b3c6-49a9-9d92-3539d4f1bbb0","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":45.66}
+# {"timestamp":"2026-12-03T18:35:43.279Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"8d762e9d-c240-4aa6-8c5d-ecd2573e1354","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"unknown"}}
+# {"timestamp":"2026-12-03T18:35:43.280Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"8d762e9d-c240-4aa6-8c5d-ecd2573e1354","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":43.3}
+# {"timestamp":"2026-12-03T18:35:43.282Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.rate_limited","requestId":"174e1c33-8f04-4db7-8b17-a71500e9192a","method":"POST","path":"/api/auth/login","statusCode":429,"message":"Límite de intentos de login excedido","metadata":{"retryAfterSec":900}}
+# {"timestamp":"2026-12-03T18:35:43.283Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"174e1c33-8f04-4db7-8b17-a71500e9192a","method":"POST","path":"/api/auth/login","statusCode":429,"durationMs":1.01}
+# Subtest: HTTP 429 después de diez intentos, sin confiar en X-Forwarded-For
+ok 17 - HTTP 429 después de diez intentos, sin confiar en X-Forwarded-For
+  ---
+  duration_ms: 492.6107
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:43.354Z","level":"INFO","service":"phantom-erp-backend","event":"ops.user.created","requestId":"0af847d3-078a-4822-b12c-6c86b60fcffc","method":"POST","path":"/api/users","statusCode":201,"metadata":{"userId":"usr-8a1cfa476d98499faeda4db3a16b5795","role":"admin"}}
+# {"timestamp":"2026-12-03T18:35:43.355Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"0af847d3-078a-4822-b12c-6c86b60fcffc","method":"POST","path":"/api/users","statusCode":201,"durationMs":69.21}
+# {"timestamp":"2026-12-03T18:35:43.385Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"5f9db6c9-89ca-4075-b9c1-ff163d7d4772","method":"PUT","path":"/api/users/usr-8a1cfa476d98499faeda4db3a16b5795","statusCode":200,"durationMs":27.56}
+# {"timestamp":"2026-12-03T18:35:43.417Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"cff03416-4d93-4460-bb5a-e5b756874c68","method":"PUT","path":"/api/users/usr-8a1cfa476d98499faeda4db3a16b5795","statusCode":200,"durationMs":30.67}
+# {"timestamp":"2026-12-03T18:35:43.444Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"5c9cea4b-1f41-49f3-94b6-2b9d15308a5b","method":"PUT","path":"/api/users/usr-8a1cfa476d98499faeda4db3a16b5795","statusCode":200,"durationMs":25.48}
+# {"timestamp":"2026-12-03T18:35:43.477Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"ac1ab280-4298-4c1d-b664-ca36bf5a637d","method":"DELETE","path":"/api/users/usr-8a1cfa476d98499faeda4db3a16b5795","statusCode":200,"durationMs":30.39}
+# Subtest: permite modificar y eliminar otro administrador mientras queda uno activo
+# {"timestamp":"2026-12-03T18:35:43.480Z","level":"ERROR","service":"phantom-erp-backend","event":"monitoring.alert.triggered","message":"Alerta crítica DB_DISCONNECTED activada por caída de MongoDB","metadata":{"code":"DB_DISCONNECTED","detectedAt":"2026-12-03T18:35:43.480Z"}}
+# {"timestamp":"2026-12-03T18:35:43.481Z","level":"WARN","service":"phantom-erp-backend","event":"db.mongo.disconnected","message":"Conexión con MongoDB cerrada"}
+ok 18 - permite modificar y eliminar otro administrador mientras queda uno activo
+  ---
+  duration_ms: 193.0293
+  type: 'test'
+  ...
+# [security-tests] Base temporal eliminada: phantom_security_43af3f42b11d43a1b2ae0aebff07db84
+# {"timestamp":"2026-12-03T18:35:40.147Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.reconnected","durationMs":18,"message":"Conexión con MongoDB recuperada automáticamente"}
+# {"timestamp":"2026-12-03T18:35:40.156Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.connected","durationMs":49.2,"message":"Conexión establecida con MongoDB","metadata":{"database":"phantom_erp_auth_pricing_695a87475de54b769f524be2fe6569f8"}}
+# {"timestamp":"2026-12-03T18:35:41.238Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.failed","requestId":"f89f348b-eaac-4ab8-ba5b-0ed18d935b36","method":"POST","path":"/api/auth/login","statusCode":401,"message":"Intento de inicio de sesión rechazado","metadata":{"usernameAttempt":"jperez"}}
+# {"timestamp":"2026-12-03T18:35:41.249Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"f89f348b-eaac-4ab8-ba5b-0ed18d935b36","method":"POST","path":"/api/auth/login","statusCode":401,"durationMs":139.23}
+# {"timestamp":"2026-12-03T18:35:41.270Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"f670522d-c85c-456c-b61d-9df2aff85247","method":"GET","path":"/api/sales","statusCode":401,"durationMs":1.12}
+# {"timestamp":"2026-12-03T18:35:41.446Z","level":"INFO","service":"phantom-erp-backend","event":"auth.login.success","requestId":"9e6081e6-e4cd-4d15-a087-7b67decf190c","method":"POST","path":"/api/auth/login","statusCode":200,"message":"Inicio de sesión exitoso","metadata":{"userId":"usr-admin","role":"admin"}}
+# {"timestamp":"2026-12-03T18:35:41.448Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"9e6081e6-e4cd-4d15-a087-7b67decf190c","method":"POST","path":"/api/auth/login","statusCode":200,"durationMs":165.9}
+# {"timestamp":"2026-12-03T18:35:41.591Z","level":"INFO","service":"phantom-erp-backend","event":"auth.login.success","requestId":"9a722817-6146-4365-b9e7-7655f86ad4d5","method":"POST","path":"/api/auth/login","statusCode":200,"message":"Inicio de sesión exitoso","metadata":{"userId":"usr-vendedor-1","role":"collaborator"}}
+# {"timestamp":"2026-12-03T18:35:41.594Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"9a722817-6146-4365-b9e7-7655f86ad4d5","method":"POST","path":"/api/auth/login","statusCode":200,"durationMs":139.72}
+# {"timestamp":"2026-12-03T18:35:41.728Z","level":"INFO","service":"phantom-erp-backend","event":"auth.login.success","requestId":"224e9a36-c50e-4583-a8fc-7a60fe7511ab","method":"POST","path":"/api/auth/login","statusCode":200,"message":"Inicio de sesión exitoso","metadata":{"userId":"usr-almacen-1","role":"warehouse"}}
+# {"timestamp":"2026-12-03T18:35:41.730Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"224e9a36-c50e-4583-a8fc-7a60fe7511ab","method":"POST","path":"/api/auth/login","statusCode":200,"durationMs":131.86}
+# {"timestamp":"2026-12-03T18:35:41.857Z","level":"INFO","service":"phantom-erp-backend","event":"auth.login.success","requestId":"45ed436f-c4bb-4dc7-a188-617bcee3e9ed","method":"POST","path":"/api/auth/login","statusCode":200,"message":"Inicio de sesión exitoso","metadata":{"userId":"usr-cajero-1","role":"cashier"}}
+# {"timestamp":"2026-12-03T18:35:41.860Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"45ed436f-c4bb-4dc7-a188-617bcee3e9ed","method":"POST","path":"/api/auth/login","statusCode":200,"durationMs":123.31}
+# {"timestamp":"2026-12-03T18:35:41.864Z","level":"WARN","service":"phantom-erp-backend","event":"security.access_denied","requestId":"b3a53159-fc8d-44cf-b6dd-869b64faaf90","method":"GET","path":"/api/sales","statusCode":403,"message":"Permiso insuficiente: canManageSales","metadata":{"actorId":"usr-almacen-1","actorRole":"warehouse","requiredPermission":"canManageSales"}}
+# {"timestamp":"2026-12-03T18:35:41.867Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"b3a53159-fc8d-44cf-b6dd-869b64faaf90","method":"GET","path":"/api/sales","statusCode":403,"durationMs":3.47}
+# {"timestamp":"2026-12-03T18:35:41.873Z","level":"WARN","service":"phantom-erp-backend","event":"security.access_denied","requestId":"6e9030d0-1fa8-4124-baca-65a29f2a3177","method":"POST","path":"/api/stock-transfers","statusCode":403,"message":"Permiso insuficiente: canManageInventory","metadata":{"actorId":"usr-vendedor-1","actorRole":"collaborator","requiredPermission":"canManageInventory"}}
+# {"timestamp":"2026-12-03T18:35:41.876Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"6e9030d0-1fa8-4124-baca-65a29f2a3177","method":"POST","path":"/api/stock-transfers","statusCode":403,"durationMs":4.97}
+# {"timestamp":"2026-12-03T18:35:41.989Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"a6919988-a336-4df7-94a0-92040f599959","method":"POST","path":"/api/products","statusCode":201,"durationMs":106.88}
+# {"timestamp":"2026-12-03T18:35:41.998Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"ac57c424-85a9-4ddf-b9b8-685f7cfdab33","method":"POST","path":"/api/sales","statusCode":400,"durationMs":2.36}
+# {"timestamp":"2026-12-03T18:35:42.063Z","level":"INFO","service":"phantom-erp-backend","event":"ops.sale.created","requestId":"5328a750-25bd-45f2-9729-68622e2afbdf","method":"POST","path":"/api/sales","statusCode":201,"metadata":{"saleId":"sale-1796322942006-6a22ea","saleNumber":"FAC00-00000004","storeId":"main-warehouse","total":40}}
+# {"timestamp":"2026-12-03T18:35:42.064Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"5328a750-25bd-45f2-9729-68622e2afbdf","method":"POST","path":"/api/sales","statusCode":201,"durationMs":60.92}
+# {"timestamp":"2026-12-03T18:35:42.073Z","level":"ERROR","service":"phantom-erp-backend","event":"monitoring.alert.triggered","message":"Alerta crítica DB_DISCONNECTED activada por caída de MongoDB","metadata":{"code":"DB_DISCONNECTED","detectedAt":"2026-12-03T18:35:42.073Z"}}
+# {"timestamp":"2026-12-03T18:35:42.074Z","level":"WARN","service":"phantom-erp-backend","event":"db.mongo.disconnected","message":"Conexión con MongoDB cerrada"}
+# Subtest: distingue autenticación, permisos y calcula importes desde el catálogo
+ok 19 - distingue autenticación, permisos y calcula importes desde el catálogo
+  ---
+  duration_ms: 1949.395
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.137Z","level":"ERROR","service":"phantom-erp-backend","event":"system.bi_not_configured","requestId":"f653dc8c-4f78-4e6a-8251-de5b87860eb7","method":"GET","path":"/api/bi/fact_ventas","statusCode":503,"message":"Servicio BI invocado sin BI_API_KEY configurada"}
+# {"timestamp":"2026-12-03T18:35:40.146Z","level":"ERROR","service":"phantom-erp-backend","event":"http.request.server_error","requestId":"f653dc8c-4f78-4e6a-8251-de5b87860eb7","method":"GET","path":"/api/bi/fact_ventas","statusCode":503,"durationMs":9.06}
+# {"timestamp":"2026-12-03T18:35:40.171Z","level":"WARN","service":"phantom-erp-backend","event":"security.bi_access_denied","requestId":"c1852aa3-c6cb-47ba-b0d7-bf9c49b706fc","method":"GET","path":"/api/bi/fact_ventas","statusCode":401,"message":"Intento de acceso BI con x-api-key inválida o ausente"}
+# {"timestamp":"2026-12-03T18:35:40.173Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"c1852aa3-c6cb-47ba-b0d7-bf9c49b706fc","method":"GET","path":"/api/bi/fact_ventas","statusCode":401,"durationMs":3.23}
+# {"timestamp":"2026-12-03T18:35:40.181Z","level":"WARN","service":"phantom-erp-backend","event":"security.bi_access_denied","requestId":"5d13f285-c294-4dd8-a7eb-77a130f83c1b","method":"GET","path":"/api/bi/fact_ventas","statusCode":401,"message":"Intento de acceso BI con x-api-key inválida o ausente"}
+# {"timestamp":"2026-12-03T18:35:40.183Z","level":"WARN","service":"phantom-erp-backend","event":"http.request.rejected","requestId":"5d13f285-c294-4dd8-a7eb-77a130f83c1b","method":"GET","path":"/api/bi/fact_ventas","statusCode":401,"durationMs":2.5}
+# Subtest: responde 503 cuando BI_API_KEY no está definida y 401 cuando x-api-key es inválida
+ok 20 - responde 503 cuando BI_API_KEY no está definida y 401 cuando x-api-key es inválida
+  ---
+  duration_ms: 92.1053
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.193Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"b3cd9694-b992-4e7d-af6c-352e7a3b696b","method":"GET","path":"/api/bi/fact_ventas","statusCode":200,"durationMs":2.79}
+# {"timestamp":"2026-12-03T18:35:40.205Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"b3c8604d-683f-47d1-87c8-b53991078d27","method":"GET","path":"/api/bi/fact_detalle_venta","statusCode":200,"durationMs":1.85}
+# {"timestamp":"2026-12-03T18:35:40.214Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"19c35777-07be-489b-86de-046386a69d9e","method":"GET","path":"/api/bi/fact_ordenes_compra","statusCode":200,"durationMs":1.47}
+# {"timestamp":"2026-12-03T18:35:40.220Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"f4d1765b-cb9b-4d30-b8b0-f660f3e1c42e","method":"GET","path":"/api/bi/fact_detalle_orden_compra","statusCode":200,"durationMs":1.51}
+# {"timestamp":"2026-12-03T18:35:40.246Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"57be458b-442f-442a-9fa8-c3e9b5c8bcb3","method":"GET","path":"/api/bi/fact_transferencias","statusCode":200,"durationMs":3.53}
+# {"timestamp":"2026-12-03T18:35:40.256Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"3fcabb58-d477-4515-a0b5-08a547d00ce1","method":"GET","path":"/api/bi/fact_kardex","statusCode":200,"durationMs":2.18}
+# {"timestamp":"2026-12-03T18:35:40.265Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"39632e61-1eaa-4d5e-b262-3bf54b27dcce","method":"GET","path":"/api/bi/fact_cotizaciones","statusCode":200,"durationMs":1.72}
+# {"timestamp":"2026-12-03T18:35:40.271Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"16d7120d-eaf0-4531-b4ad-3c69eb453d65","method":"GET","path":"/api/bi/dim_productos","statusCode":200,"durationMs":1.89}
+# {"timestamp":"2026-12-03T18:35:40.278Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"a4c0583f-21a5-4e57-8ae5-95cbae201c18","method":"GET","path":"/api/bi/dim_clientes","statusCode":200,"durationMs":1.61}
+# {"timestamp":"2026-12-03T18:35:40.283Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"695fae3e-0a31-491c-a56b-f16678cf3b0c","method":"GET","path":"/api/bi/dim_proveedores","statusCode":200,"durationMs":1.22}
+# {"timestamp":"2026-12-03T18:35:40.287Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"b3ecef44-cb6b-420c-af24-39428f7f2beb","method":"GET","path":"/api/bi/dim_tiendas","statusCode":200,"durationMs":1.25}
+# {"timestamp":"2026-12-03T18:35:40.292Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"13184f95-b251-4808-a920-da24932d04bc","method":"GET","path":"/api/bi/fact_ventas","statusCode":200,"durationMs":0.97}
+# {"timestamp":"2026-12-03T18:35:40.299Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"64b8ae0a-9a32-4652-8714-17bae5f66197","method":"GET","path":"/api/bi/fact_ventas","statusCode":200,"durationMs":1.26}
+# {"timestamp":"2026-12-03T18:35:40.303Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"63074dd2-d66c-469e-9eed-37d83ebc773f","method":"GET","path":"/api/bi/fact_detalle_venta","statusCode":200,"durationMs":0.99}
+# Subtest: devuelve arreglos JSON planos en las 11 tablas, excluye ventas no válidas y refleja estados reales
+ok 21 - devuelve arreglos JSON planos en las 11 tablas, excluye ventas no válidas y refleja estados reales
+  ---
+  duration_ms: 119.0577
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.311Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"e22e31c1-2bdc-451a-9959-f814e49f0a7d","method":"GET","path":"/api/bi/fact_ordenes_compra","statusCode":200,"durationMs":0.78}
+# {"timestamp":"2026-12-03T18:35:40.317Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"cae9c2c3-c749-444e-83c7-ae1400eb166a","method":"GET","path":"/api/bi/fact_detalle_orden_compra","statusCode":200,"durationMs":1.12}
+# {"timestamp":"2026-12-03T18:35:40.319Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"5ca52768-00da-4fd7-9f8f-b50521ec110e","method":"GET","path":"/api/bi/fact_transferencias","statusCode":200,"durationMs":0.93}
+# {"timestamp":"2026-12-03T18:35:40.328Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"af87debd-c4d1-44ce-8ebf-02f4fd3d51f1","method":"GET","path":"/api/bi/fact_transferencias","statusCode":200,"durationMs":1.37}
+# Subtest: expone correctamente fact_ordenes_compra, fact_detalle_orden_compra y fact_transferencias en JSON y CSV
+ok 22 - expone correctamente fact_ordenes_compra, fact_detalle_orden_compra y fact_transferencias en JSON y CSV
+  ---
+  duration_ms: 25.1688
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.335Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"1ca58375-24d9-4be8-8aaa-b49f7d352fc6","method":"GET","path":"/api/bi/dim_clientes","statusCode":200,"durationMs":1.07}
+# Subtest: soporta ?format=csv con encabezados y comillas RFC 4180 para textos con comas y comillas
+ok 23 - soporta ?format=csv con encabezados y comillas RFC 4180 para textos con comas y comillas
+  ---
+  duration_ms: 6.5991
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:39.963Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.reconnected","durationMs":8,"message":"Conexión con MongoDB recuperada automáticamente"}
+# {"timestamp":"2026-12-03T18:35:39.974Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.connected","durationMs":42.47,"message":"Conexión establecida con MongoDB","metadata":{"database":"phantom_erp_controlled_78950d87189a4e47949d6c7d16fb6fc0"}}
+# {"timestamp":"2026-12-03T18:35:41.199Z","level":"INFO","service":"phantom-erp-backend","event":"auth.login.success","requestId":"b9facefa-1810-4d63-94b5-13d49cd3f40d","method":"POST","path":"/api/auth/login","statusCode":200,"message":"Inicio de sesión exitoso","metadata":{"userId":"usr-admin","role":"admin"}}
+# {"timestamp":"2026-12-03T18:35:41.205Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"b9facefa-1810-4d63-94b5-13d49cd3f40d","method":"POST","path":"/api/auth/login","statusCode":200,"durationMs":282.84}
+# {"timestamp":"2026-12-03T18:35:41.415Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"64caa40d-e14c-4947-9a96-ca4893828585","method":"POST","path":"/api/products","statusCode":201,"durationMs":196.38}
+# {"timestamp":"2026-12-03T18:35:41.494Z","level":"INFO","service":"phantom-erp-backend","event":"ops.stock.adjusted","requestId":"2fdb727e-36c3-499c-a7f5-784a6e9a5ff3","method":"POST","path":"/api/products/adjust-stock","statusCode":200,"metadata":{"productId":"prod-1796322941222","locationId":"main-warehouse"}}
+# {"timestamp":"2026-12-03T18:35:41.496Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"2fdb727e-36c3-499c-a7f5-784a6e9a5ff3","method":"POST","path":"/api/products/adjust-stock","statusCode":200,"durationMs":75.44}
+# {"timestamp":"2026-12-03T18:35:41.578Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"e7a9b875-c53d-4e42-b159-fb6b3b88be46","method":"POST","path":"/api/customers","statusCode":201,"durationMs":76.31}
+# {"timestamp":"2026-12-03T18:35:41.645Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"482a6f87-7d7f-468a-a957-33de82d017ec","method":"POST","path":"/api/quotes","statusCode":201,"durationMs":62.89}
+# {"timestamp":"2026-12-03T18:35:41.736Z","level":"INFO","service":"phantom-erp-backend","event":"ops.transfer.created","requestId":"71f9fe18-545c-493f-b373-8027e7b1ef9f","method":"POST","path":"/api/stock-transfers","statusCode":201,"metadata":{"guideNumber":"TRS-00000001","toStoreId":"store-01","itemCount":1}}
+# {"timestamp":"2026-12-03T18:35:41.738Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"71f9fe18-545c-493f-b373-8027e7b1ef9f","method":"POST","path":"/api/stock-transfers","statusCode":201,"durationMs":88.46}
+# {"timestamp":"2026-12-03T18:35:41.798Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"e8485b75-4aa0-4ba0-bb81-bccac8de8729","method":"POST","path":"/api/stock-transfers/receive","statusCode":200,"durationMs":55.19}
+# {"timestamp":"2026-12-03T18:35:41.872Z","level":"INFO","service":"phantom-erp-backend","event":"ops.sale.created","requestId":"8855468e-328c-4271-9504-b895faa2a28b","method":"POST","path":"/api/sales","statusCode":201,"metadata":{"saleId":"sale-1796322941805-f5b574","saleNumber":"FAC01-00000001","storeId":"store-01","total":40}}
+# {"timestamp":"2026-12-03T18:35:41.874Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"8855468e-328c-4271-9504-b895faa2a28b","method":"POST","path":"/api/sales","statusCode":201,"durationMs":71.6}
+# {"timestamp":"2026-12-03T18:35:41.891Z","level":"ERROR","service":"phantom-erp-backend","event":"monitoring.alert.triggered","message":"Alerta crítica DB_DISCONNECTED activada por caída de MongoDB","metadata":{"code":"DB_DISCONNECTED","detectedAt":"2026-12-03T18:35:41.891Z"}}
+# {"timestamp":"2026-12-03T18:35:41.892Z","level":"WARN","service":"phantom-erp-backend","event":"db.mongo.disconnected","message":"Conexión con MongoDB cerrada"}
+# {"timestamp":"2026-12-03T18:35:41.914Z","level":"INFO","service":"phantom-erp-backend","event":"monitoring.alert.resolved","message":"Alerta DB_DISCONNECTED resuelta tras recuperación de MongoDB","metadata":{"code":"DB_DISCONNECTED","recoveredAt":"2026-12-03T18:35:41.914Z"}}
+# {"timestamp":"2026-12-03T18:35:41.915Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.reconnected","durationMs":2,"message":"Conexión con MongoDB recuperada automáticamente"}
+# {"timestamp":"2026-12-03T18:35:41.919Z","level":"INFO","service":"phantom-erp-backend","event":"db.mongo.connected","durationMs":23.08,"message":"Conexión establecida con MongoDB","metadata":{"database":"phantom_erp_controlled_78950d87189a4e47949d6c7d16fb6fc0"}}
+# {"timestamp":"2026-12-03T18:35:41.966Z","level":"INFO","service":"phantom-erp-backend","event":"http.request.completed","requestId":"89649ef8-beb7-4aca-ab65-a163898c990a","method":"GET","path":"/api/products/prod-1796322941222","statusCode":200,"durationMs":2.91}
+# {"timestamp":"2026-12-03T18:35:41.975Z","level":"ERROR","service":"phantom-erp-backend","event":"monitoring.alert.triggered","message":"Alerta crítica DB_DISCONNECTED activada por caída de MongoDB","metadata":{"code":"DB_DISCONNECTED","detectedAt":"2026-12-03T18:35:41.975Z"}}
+# {"timestamp":"2026-12-03T18:35:41.976Z","level":"WARN","service":"phantom-erp-backend","event":"db.mongo.disconnected","message":"Conexión con MongoDB cerrada"}
+# Subtest: persiste el flujo controlado en MongoDB y lo recupera tras reiniciar
+ok 24 - persiste el flujo controlado en MongoDB y lo recupera tras reiniciar
+  ---
+  duration_ms: 2025.596
+  type: 'test'
+  ...
+# Subtest: redacta contraseñas, tokens, cabeceras de autorización, URIs y PII en logs estructurados
+ok 25 - redacta contraseñas, tokens, cabeceras de autorización, URIs y PII en logs estructurados
+  ---
+  duration_ms: 941.1635
+  type: 'test'
+  ...
+# Subtest: rota archivos de log automáticamente al superar maxBytes y conserva historial
+ok 26 - rota archivos de log automáticamente al superar maxBytes y conserva historial
+  ---
+  duration_ms: 35.4494
+  type: 'test'
+  ...
+# Subtest: endpoint /api/health expone estado operativo, verificación de MongoDB y X-Request-Id
+ok 27 - endpoint /api/health expone estado operativo, verificación de MongoDB y X-Request-Id
+  ---
+  duration_ms: 66.851
+  type: 'test'
+  ...
+# Subtest: protege /api/monitoring/* mediante RBAC estricto desde el backend
+ok 28 - protege /api/monitoring/* mediante RBAC estricto desde el backend
+  ---
+  duration_ms: 82.0736
+  type: 'test'
+  ...
+# Subtest: detecta umbrales de fallos de autenticación y accesos denegados y registra INFO/WARN/ERROR
+ok 29 - detecta umbrales de fallos de autenticación y accesos denegados y registra INFO/WARN/ERROR
+  ---
+  duration_ms: 460.9756
+  type: 'test'
+  ...
+# Subtest: endpoint /api/health devuelve HTTP 503 y estado degraded/CRITICAL cuando MongoDB se desconecta
+ok 30 - endpoint /api/health devuelve HTTP 503 y estado degraded/CRITICAL cuando MongoDB se desconecta
+  ---
+  duration_ms: 38.1167
+  type: 'test'
+  ...
+# Subtest: OWASP Regresión: PUT /api/settings valida website con parser URL y protocolos permitidos (http/https)
+ok 31 - OWASP Regresión: PUT /api/settings valida website con parser URL y protocolos permitidos (http/https)
+  ---
+  duration_ms: 1586.8862
+  type: 'test'
+  ...
+# Subtest: OWASP Regresión: POST/PUT /api/customers y /api/suppliers validan taxId rechazando SQLi y Path Traversal sin romper documentos reales
+ok 32 - OWASP Regresión: POST/PUT /api/customers y /api/suppliers validan taxId rechazando SQLi y Path Traversal sin romper documentos reales
+  ---
+  duration_ms: 320.8069
+  type: 'test'
+  ...
+# Subtest: P0 Persistencia Transaccional: rechaza escrituras con HTTP 503 al caer Replica Set, diferencia liveness/readiness y recupera tras reinicio
+ok 33 - P0 Persistencia Transaccional: rechaza escrituras con HTTP 503 al caer Replica Set, diferencia liveness/readiness y recupera tras reinicio
+  ---
+  duration_ms: 14071.971
+  type: 'test'
+  ...
+# Subtest: P0 Órdenes de Compra: rechaza cantidades no numéricas, nulas, negativas, decimales inválidos, precios/impuestos/fechas/estados inválidos sin persistir nada
+ok 34 - P0 Órdenes de Compra: rechaza cantidades no numéricas, nulas, negativas, decimales inválidos, precios/impuestos/fechas/estados inválidos sin persistir nada
+  ---
+  duration_ms: 1154.6309
+  type: 'test'
+  ...
+# Subtest: P0 Órdenes de Compra: ciclo completo de creación, modificación validada y recepción con actualización de inventario y Kardex
+ok 35 - P0 Órdenes de Compra: ciclo completo de creación, modificación validada y recepción con actualización de inventario y Kardex
+  ---
+  duration_ms: 366.406
+  type: 'test'
+  ...
+# Subtest: P0 Ventas: agrupa cantidades por producto y almacén y rechaza vender 6 unidades en dos líneas cuando solo hay 5
+ok 36 - P0 Ventas: agrupa cantidades por producto y almacén y rechaza vender 6 unidades en dos líneas cuando solo hay 5
+  ---
+  duration_ms: 1142.8231
+  type: 'test'
+  ...
+# Subtest: P0 Ventas: agrupa cantidades también en sucursal (store-01) y al convertir cotización a venta
+ok 37 - P0 Ventas: agrupa cantidades también en sucursal (store-01) y al convertir cotización a venta
+  ---
+  duration_ms: 337.4948
+  type: 'test'
+  ...
+# Subtest: P0 Ventas: valida cantidades positivas, finitas y compatibles con unidad de medida
+ok 38 - P0 Ventas: valida cantidades positivas, finitas y compatibles con unidad de medida
+  ---
+  duration_ms: 271.1439
+  type: 'test'
+  ...
+# Subtest: P0 Concurrencia: 10 ventas simultáneas de 2 unidades con stock 5 permiten exactamente 2 ventas y dejan stock 1 consistente con Kardex y MongoDB
+ok 39 - P0 Concurrencia: 10 ventas simultáneas de 2 unidades con stock 5 permiten exactamente 2 ventas y dejan stock 1 consistente con Kardex y MongoDB
+  ---
+  duration_ms: 220.5207
+  type: 'test'
+  ...
+# Subtest: calculates purchasing needs for central safety stock and store demand
+ok 40 - calculates purchasing needs for central safety stock and store demand
+  ---
+  duration_ms: 4.6397
+  type: 'test'
+  ...
+# Subtest: subtracts open orders and in-transit transfers and excludes cancelled sales
+ok 41 - subtracts open orders and in-transit transfers and excludes cancelled sales
+  ---
+  duration_ms: 0.4767
+  type: 'test'
+  ...
+# Subtest: does not count received or cancelled purchase orders as incoming stock
+ok 42 - does not count received or cancelled purchase orders as incoming stock
+  ---
+  duration_ms: 0.4871
+  type: 'test'
+  ...
+# Subtest: suggests enough stock to reach max stock when below minimum
+ok 43 - suggests enough stock to reach max stock when below minimum
+  ---
+  duration_ms: 1.7714
+  type: 'test'
+  ...
+# Subtest: counts recent sales in the target and subtracts stock in transit
+ok 44 - counts recent sales in the target and subtracts stock in transit
+  ---
+  duration_ms: 2.7485
+  type: 'test'
+  ...
+# Subtest: does not suggest duplicate stock and does not exceed central availability
+ok 45 - does not suggest duplicate stock and does not exceed central availability
+  ---
+  duration_ms: 0.3565
+  type: 'test'
+  ...
+# Subtest: allocates shared central stock across stores without overpromising
+ok 46 - allocates shared central stock across stores without overpromising
+  ---
+  duration_ms: 16.0854
+  type: 'test'
+  ...
+# Subtest: ignores cancelled sales and inactive stores
+ok 47 - ignores cancelled sales and inactive stores
+  ---
+  duration_ms: 0.4894
+  type: 'test'
+  ...
+# Subtest: generates independent invoice series for each store
+ok 48 - generates independent invoice series for each store
+  ---
+  duration_ms: 1.68
+  type: 'test'
+  ...
+# Subtest: generates separate series by voucher type
+ok 49 - generates separate series by voucher type
+  ---
+  duration_ms: 0.4468
+  type: 'test'
+  ...
+# Subtest: uses the fixed receipt series for each store
+ok 50 - uses the fixed receipt series for each store
+  ---
+  duration_ms: 0.457
+  type: 'test'
+  ...
+# {"timestamp":"2026-12-03T18:35:40.838Z","level":"WARN","service":"phantom-erp-backend","event":"auth.login.rate_limited","requestId":"unknown","method":"POST","path":"/api/auth/login","statusCode":429,"message":"Límite de intentos de login excedido","metadata":{"retryAfterSec":900}}
+# Subtest: rechaza el marcador JWT_SECRET documentado al validar la configuración de arranque
+ok 51 - rechaza el marcador JWT_SECRET documentado al validar la configuración de arranque
+  ---
+  duration_ms: 2.152
+  type: 'test'
+  ...
+# Subtest: todos los usuarios iniciales y del reset tienen hashes scrypt válidos
+ok 52 - todos los usuarios iniciales y del reset tienen hashes scrypt válidos
+  ---
+  duration_ms: 0.7279
+  type: 'test'
+  ...
+# Subtest: hashPassword y verifyPassword validan contraseñas con scrypt y mantienen compatibilidad
+ok 53 - hashPassword y verifyPassword validan contraseñas con scrypt y mantienen compatibilidad
+  ---
+  duration_ms: 263.8648
+  type: 'test'
+  ...
+# Subtest: signAuthToken y verifyAuthToken firman y validan JWT con HMAC-SHA256
+ok 54 - signAuthToken y verifyAuthToken firman y validan JWT con HMAC-SHA256
+  ---
+  duration_ms: 2.1553
+  type: 'test'
+  ...
+# Subtest: rechaza contraseñas ausentes, entradas inválidas y hashes corruptos
+ok 55 - rechaza contraseñas ausentes, entradas inválidas y hashes corruptos
+  ---
+  duration_ms: 111.1976
+  type: 'test'
+  ...
+# Subtest: revoca solo la sesión cerrada y permite revocar todas las del usuario
+ok 56 - revoca solo la sesión cerrada y permite revocar todas las del usuario
+  ---
+  duration_ms: 1.4828
+  type: 'test'
+  ...
+# Subtest: rechaza tokens al alcanzar exactamente su expiración
+ok 57 - rechaza tokens al alcanzar exactamente su expiración
+  ---
+  duration_ms: 0.9897
+  type: 'test'
+  ...
+# Subtest: reiniciar el proceso o revocar todas las sesiones impide reutilizar tokens
+ok 58 - reiniciar el proceso o revocar todas las sesiones impide reutilizar tokens
+  ---
+  duration_ms: 330.6693
+  type: 'test'
+  ...
+# Subtest: rate limiting vence, limita por IP e ignora cabeceras falsificadas
+ok 59 - rate limiting vence, limita por IP e ignora cabeceras falsificadas
+  ---
+  duration_ms: 3.5343
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17120.6701
+
+
+== lint.log ==
+
+> sistema-de-inventario-cotizacion-y-ventas@1.0.0 lint
+> npm run lint --prefix frontend && npm run lint --prefix backend
+
+
+> frontend@0.0.0 lint
+> tsc --noEmit
+
+
+> backend@1.0.0 lint
+> tsc --noEmit
+
+
+
+== build.log ==
+
+> sistema-de-inventario-cotizacion-y-ventas@1.0.0 build
+> npm run build --prefix backend && npm run build --prefix frontend
+
+
+> backend@1.0.0 build
+> esbuild src/server.ts --bundle --platform=node --format=esm --packages=external --sourcemap --outfile=dist/server.js
+
+
+  dist\server.js      248.6kb
+  dist\server.js.map  440.3kb
+
+Done in 21ms
+
+> frontend@0.0.0 build
+> tsc && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 1938 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                            0.79 kB │ gzip:   0.37 kB
+dist/assets/index-De1qm2VY.css            69.68 kB │ gzip:  12.59 kB
+dist/assets/purify.es-C5sFdLyp.js         32.02 kB │ gzip:  12.43 kB
+dist/assets/index.es-BmTe92x-.js         159.91 kB │ gzip:  53.60 kB
+dist/assets/html2canvas.esm-QH1iLAAe.js  202.38 kB │ gzip:  48.04 kB
+dist/assets/index-CjYfZ9Ex.js            977.51 kB │ gzip: 272.27 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.04s
+
+
+== jwt-placeholder.log ==
+{"timestamp":"2026-12-03T18:36:13.959Z","level":"ERROR","service":"phantom-erp-backend","event":"system.server.startup_error","message":"Error crítico al iniciar el servidor: JWT_SECRET debe estar configurado y tener al menos 32 caracteres"}
+
+
+== zap-runner-exit.test.mjs ==
+TAP version 13
+# Subtest: propaga un código de salida no cero de ZAP
+ok 1 - propaga un código de salida no cero de ZAP
+  ---
+  duration_ms: 1.9446
+  type: 'test'
+  ...
+# Subtest: registra fallo si ZAP termina por señal
+ok 2 - registra fallo si ZAP termina por señal
+  ---
+  duration_ms: 0.7459
+  type: 'test'
+  ...
+# Subtest: registra fallo si ZAP no puede iniciarse
+ok 3 - registra fallo si ZAP no puede iniciarse
+  ---
+  duration_ms: 0.9957
+  type: 'test'
+  ...
+# Subtest: rechaza informes anteriores a esta ejecución
+ok 4 - rechaza informes anteriores a esta ejecución
+  ---
+  duration_ms: 1.0937
+  type: 'test'
+  ...
+# Subtest: rechaza una ejecución sin el informe HTML
+ok 5 - rechaza una ejecución sin el informe HTML
+  ---
+  duration_ms: 1.5448
+  type: 'test'
+  ...
+# Subtest: acepta ambos informes de una ejecución exitosa
+ok 6 - acepta ambos informes de una ejecución exitosa
+  ---
+  duration_ms: 1.3979
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194.2585

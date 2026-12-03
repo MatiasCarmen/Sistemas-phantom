@@ -1,5 +1,7 @@
 # Trazabilidad de Phantom ERP
 
+> **Evidencia histórica.** La [matriz oficial de trazabilidad](../final/TRAZABILIDAD_FINAL.md) reemplaza esta versión. Los ID de esta tabla se conservan como referencia de la validación integrada.
+
 Los objetivos y criterios de esta matriz describen la versión integrada del proyecto. La prioridad P0 corresponde a integridad o seguridad de operaciones requeridas. P1 corresponde a evidencia necesaria para sustentar funciones o controles. La prioridad académica se presenta para revisión del profesor.
 
 | Objetivo | Historia priorizada | Criterio de aceptación | Verificación |
