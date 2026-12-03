@@ -9,6 +9,7 @@ import { recordDatabaseState } from './monitoring/metrics';
 let client: MongoClient | undefined;
 let connection: Promise<MongoClient> | undefined;
 let connected = false;
+let manuallyClosed = false;
 let auditIndexesReady: Promise<void> | undefined;
 
 type MongoRecord = Document & { _id: string };
@@ -122,6 +123,7 @@ async function readSnapshotRevision(database: Db, session?: ClientSession): Prom
 export class MongoSnapshotConflictError extends Error {}
 
 export async function loadDatabaseSnapshot(): Promise<{ data: DatabaseSchema; revision: string | null } | null> {
+  manuallyClosed = false;
   try {
     const database = await getMongoDatabase();
     const revision = await readSnapshotRevision(database);
@@ -324,15 +326,34 @@ export async function loadAuditEvents(options: {
   };
 }
 
-export function getMongoStatus(): { connected: boolean; database: string } {
+export function getMongoTopologyInfo(): { type: string; supportsTransactions: boolean } {
+  const topologyType = (client as unknown as {
+    topology?: { description?: { type?: string } };
+  } | undefined)?.topology?.description?.type || 'Unknown';
+  return {
+    type: topologyType,
+    supportsTransactions: topologyType === 'ReplicaSetWithPrimary' || topologyType === 'Sharded',
+  };
+}
+
+export function getMongoStatus(): {
+  connected: boolean;
+  database: string;
+  topology: string;
+  supportsTransactions: boolean;
+} {
+  const topologyInfo = getMongoTopologyInfo();
   return {
     connected,
     database: getConfiguredDatabaseName(),
+    topology: topologyInfo.type,
+    supportsTransactions: topologyInfo.supportsTransactions,
   };
 }
 
 export async function pingMongoDatabase(): Promise<{ ok: boolean; latencyMs: number | null }> {
-  if (!connected || !client) {
+  if (manuallyClosed || !client) {
+    connected = false;
     recordDatabaseState(false, null, false);
     return { ok: false, latencyMs: null };
   }
@@ -340,7 +361,15 @@ export async function pingMongoDatabase(): Promise<{ ok: boolean; latencyMs: num
   try {
     await client.db(getConfiguredDatabaseName()).command({ ping: 1 });
     const latencyMs = Number((Number(process.hrtime.bigint() - startNs) / 1_000_000).toFixed(2));
+    const wasDisconnected = !connected;
+    connected = true;
     recordDatabaseState(true, latencyMs, false);
+    if (wasDisconnected) {
+      logger.info('db.mongo.reconnected', {
+        durationMs: latencyMs,
+        message: 'Conexión con MongoDB recuperada tras sonda de salud',
+      });
+    }
     return { ok: true, latencyMs };
   } catch (error) {
     connected = false;
@@ -353,11 +382,15 @@ export async function pingMongoDatabase(): Promise<{ ok: boolean; latencyMs: num
 }
 
 export async function closeMongoConnection(): Promise<void> {
+  manuallyClosed = true;
   if (client) {
     await client.close();
     client = undefined;
     connection = undefined;
     connected = false;
     auditIndexesReady = undefined;
+  } else if (connected) {
+    connected = false;
+    recordDatabaseState(false, null, false);
   }
 }

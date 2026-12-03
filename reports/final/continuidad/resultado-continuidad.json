@@ -1,0 +1,101 @@
+{
+  "run": "6b21c49bf7e5",
+  "mongoServerVersion": "9.0.4",
+  "sourceDatabase": "phantom_lab_6b21c49bf7e5",
+  "targetDatabase": "phantom_recovery_6b21c49bf7e5",
+  "sourcePort": 37117,
+  "recoveryPort": 37118,
+  "httpPort": 33110,
+  "beforeHttp": {
+    "utc": "2026-12-03T17:47:25.672Z",
+    "healthHttp": 200,
+    "businessHttp": 200,
+    "productRows": 2,
+    "markerFound": true,
+    "lateMarkerFound": false
+  },
+  "incidentUtc": "2026-12-03T17:47:44.877Z",
+  "downtime": {
+    "httpUnavailable": true,
+    "sourceMongoUnavailable": true,
+    "observedUtc": "2026-12-03T17:47:45.566Z"
+  },
+  "afterHttp": {
+    "utc": "2026-12-03T17:47:55.690Z",
+    "healthHttp": 200,
+    "businessHttp": 200,
+    "productRows": 2,
+    "markerFound": true,
+    "lateMarkerFound": false
+  },
+  "serviceRecoveryMs": 10813,
+  "recoveryPointUtc": "2026-12-03T17:47:42.0529621Z",
+  "lateWriteConfirmedUtc": "2026-12-03T17:47:44.877Z",
+  "recoveryPointAgeMs": 2825,
+  "confirmedSyntheticWritesLost": 1,
+  "sourceValidation": [
+    {
+      "collection": "bson_probe",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "empty_probe",
+      "valid": true,
+      "records": 0
+    },
+    {
+      "collection": "products",
+      "valid": true,
+      "records": 2
+    },
+    {
+      "collection": "store_stock",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "stores",
+      "valid": true,
+      "records": 1
+    }
+  ],
+  "targetValidation": [
+    {
+      "collection": "bson_probe",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "empty_probe",
+      "valid": true,
+      "records": 0
+    },
+    {
+      "collection": "products",
+      "valid": true,
+      "records": 2
+    },
+    {
+      "collection": "store_stock",
+      "valid": true,
+      "records": 1
+    },
+    {
+      "collection": "stores",
+      "valid": true,
+      "records": 1
+    }
+  ],
+  "automation": {
+    "state": "not_requested"
+  },
+  "checks": {
+    "retainedPackages": 1,
+    "occupiedDestinationRejected": true,
+    "principalNameRejected": true,
+    "corruptArchiveRejected": true,
+    "corruptTargetRemainedEmpty": true,
+    "publishedArchiveHashMatches": true
+  }
+}

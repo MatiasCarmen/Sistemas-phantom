@@ -41,10 +41,143 @@ import { hashPassword, verifyPassword, revokeUserSessions, revokeAllSessions } f
 import { ROLE_LABELS, userValidationError } from '../../shared/userValidation';
 
 export class TransactionValidationError extends Error {
-  constructor(message: string) {
+  public readonly statusCode: number;
+
+  constructor(message: string, statusCode = 400) {
     super(message);
     this.name = 'TransactionValidationError';
+    this.statusCode = statusCode;
   }
+}
+
+const FRACTIONAL_UNITS = new Set([
+  'KG', 'G', 'GR', 'L', 'LT', 'LTS', 'ML', 'M', 'MT', 'MTS', 'CM', 'M2', 'M3'
+]);
+export const MAX_QUANTITY = 1_000_000;
+export const MAX_MONETARY_AMOUNT = 10_000_000;
+
+export function parseStrictNumber(value: unknown, fieldName: string): number {
+  if (typeof value === 'boolean' || value === null || value === undefined || typeof value === 'object') {
+    throw new TransactionValidationError(`Valor numérico inválido para ${fieldName}`, 400);
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    throw new TransactionValidationError(`Valor numérico inválido para ${fieldName}`, 400);
+  }
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    throw new TransactionValidationError(`Valor numérico inválido para ${fieldName}`, 400);
+  }
+  return parsed;
+}
+
+export function validateQuantityForUnit(
+  rawQuantity: unknown,
+  unit: string | undefined,
+  productName: string,
+  semanticStatusCode = 400
+): number {
+  const quantity = parseStrictNumber(rawQuantity, `cantidad de ${productName}`);
+  if (quantity <= 0 || quantity > MAX_QUANTITY) {
+    throw new TransactionValidationError(`Cantidad inválida (fuera de rango) para ${productName}`, semanticStatusCode);
+  }
+  const normalizedUnit = String(unit || 'UND').trim().toUpperCase();
+  if (FRACTIONAL_UNITS.has(normalizedUnit)) {
+    const rounded = Math.round(quantity * 1000) / 1000;
+    if (Math.abs(quantity - rounded) > 1e-9) {
+      throw new TransactionValidationError(
+        `Cantidad inválida para ${productName}: la unidad ${normalizedUnit} admite máximo 3 decimales`,
+        semanticStatusCode
+      );
+    }
+    return rounded;
+  }
+  if (!Number.isInteger(quantity)) {
+    throw new TransactionValidationError(
+      `Cantidad inválida para ${productName}: la unidad ${normalizedUnit} requiere números enteros`,
+      semanticStatusCode
+    );
+  }
+  return quantity;
+}
+
+export function isValidIsoDateString(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/**
+ * Valida URL de sitio web permitiendo únicamente protocolos http: y https:,
+ * o dominios sin esquema (ej. www.phantomgaming.pe) compatibles con datos existentes.
+ * Rechaza espacios, comillas, esquemas peligrosos (javascript:, data:, file:) y payloads de inyección.
+ */
+export function validateWebsiteUrl(raw: unknown): string {
+  if (typeof raw !== 'string') {
+    throw new TransactionValidationError('El sitio web debe ser una cadena de texto válida', 400);
+  }
+  const trimmed = raw.trim();
+  if (trimmed === '') {
+    return '';
+  }
+  if (trimmed.length > 2048 || /[\s'"<>`;\\]/.test(trimmed) || trimmed.includes('--')) {
+    throw new TransactionValidationError('URL de sitio web inválida: contiene caracteres no permitidos', 400);
+  }
+  const hasExplicitScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
+  const candidate = hasExplicitScheme ? trimmed : `https://${trimmed}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    throw new TransactionValidationError('URL de sitio web malformada', 400);
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new TransactionValidationError('Protocolo de sitio web no permitido (solo http o https)', 400);
+  }
+  if (!parsed.hostname || !/^[a-zA-Z0-9.-]+$/.test(parsed.hostname) || (!parsed.hostname.includes('.') && parsed.hostname !== 'localhost')) {
+    throw new TransactionValidationError('Dominio de sitio web inválido', 400);
+  }
+  return trimmed;
+}
+
+/**
+ * Valida documentos de identidad y tributarios compatibles con Perú (RUC 11 dígitos, DNI 8 dígitos,
+ * CE/Pasaporte alfanuméricos con dígitos) y documentos comerciales/sintéticos de prueba.
+ * Exige solo [A-Za-z0-9-] (6..30 chars, o 4..30 si incluye prefijo) y al menos 4 dígitos,
+ * rechazando path traversal (../), metacaracteres SQL y nombres de ruta sin dígitos.
+ */
+export function validateTaxId(raw: unknown, documentType?: unknown): string {
+  if (typeof raw !== 'string') {
+    throw new TransactionValidationError('El documento de identidad/RUC debe ser una cadena de texto válida', 400);
+  }
+  const clean = raw.trim();
+  if (!/^[A-Za-z0-9-]{4,30}$/.test(clean)) {
+    throw new TransactionValidationError(
+      'Formato de documento de identidad/RUC inválido (solo alfanumérico y guiones, 4 a 30 caracteres)',
+      400
+    );
+  }
+  const digits = clean.replace(/\D/g, '');
+  if (digits.length < 4) {
+    throw new TransactionValidationError(
+      'El documento de identidad/RUC debe contener al menos 4 dígitos válidos',
+      400
+    );
+  }
+  const normalizedType = typeof documentType === 'string' ? documentType.trim().toUpperCase() : '';
+  if (normalizedType === 'DNI' && !/^\d{8}$/.test(clean)) {
+    throw new TransactionValidationError('El DNI debe tener exactamente 8 dígitos numéricos', 400);
+  }
+  if (normalizedType === 'RUC' && !/^\d{11}$/.test(clean)) {
+    throw new TransactionValidationError('El RUC debe tener exactamente 11 dígitos numéricos', 400);
+  }
+  return clean;
 }
 
 export interface DatabaseSchema {
@@ -449,8 +582,21 @@ class DataStore {
   updatePurchaseOrder(id: string, updates: Partial<PurchaseOrder>): PurchaseOrder | null {
     const index = this.data.purchaseOrders.findIndex(order => order.id === id);
     if (index === -1) return null;
+    const existing = this.data.purchaseOrders[index];
+    if (existing.status === 'RECEIVED' || existing.status === 'CANCELLED') {
+      throw new TransactionValidationError('No se puede modificar una orden de compra ya recibida o cancelada', 422);
+    }
+    if (updates.status === 'RECEIVED') {
+      throw new TransactionValidationError('Use el endpoint de recepción para marcar una orden como recibida', 422);
+    }
+    if (existing.status === 'ISSUED' && updates.status === 'DRAFT') {
+      throw new TransactionValidationError('No se puede revertir una orden emitida a borrador', 422);
+    }
+    if (updates.items !== undefined && existing.status !== 'DRAFT') {
+      throw new TransactionValidationError('Solo se pueden modificar las líneas de una orden en estado DRAFT', 422);
+    }
     this.data.purchaseOrders[index] = {
-      ...this.data.purchaseOrders[index],
+      ...existing,
       ...updates,
       updatedAt: new Date().toISOString()
     };
@@ -458,27 +604,63 @@ class DataStore {
     return this.data.purchaseOrders[index];
   }
 
-  receivePurchaseOrder(id: string, receivedBy: string, receptionItems?: Array<{ productId: string; sellingPrice?: number; minStock?: number; location?: string }>): PurchaseOrder | null {
+  receivePurchaseOrder(id: string, receivedBy: string, receptionItems?: unknown): PurchaseOrder | null {
     const order = this.data.purchaseOrders.find(item => item.id === id);
-    if (!order || order.status === 'RECEIVED' || order.status === 'CANCELLED') return null;
-    for (const item of order.items) {
-      if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0 ||
-          !Number.isFinite(item.unitCost) || item.unitCost < 0 ||
-          !Number.isFinite(item.taxRate) || item.taxRate < 0 || item.taxRate > 100 ||
-          !this.getProductById(item.productId)) {
-        throw new TransactionValidationError('La orden contiene productos o cantidades inválidas');
+    if (!order) return null;
+    if (order.status === 'RECEIVED' || order.status === 'CANCELLED') {
+      throw new TransactionValidationError('La orden de compra ya fue recibida o cancelada', 422);
+    }
+
+    const validatedReceptionByProduct = new Map<string, { sellingPrice?: number; minStock?: number }>();
+    if (receptionItems !== undefined) {
+      if (!Array.isArray(receptionItems)) {
+        throw new TransactionValidationError('El listado de ítems de recepción debe ser un arreglo', 400);
+      }
+      const orderProductIds = new Set(order.items.map(item => item.productId));
+      for (const rawEntry of receptionItems) {
+        if (!rawEntry || typeof rawEntry !== 'object' || Array.isArray(rawEntry)) {
+          throw new TransactionValidationError('Cada ítem de recepción debe ser un objeto válido', 400);
+        }
+        const entry = rawEntry as Record<string, unknown>;
+        if (typeof entry.productId !== 'string' || !orderProductIds.has(entry.productId)) {
+          throw new TransactionValidationError('Producto de recepción inválido o no pertenece a la orden', 422);
+        }
+        let sellingPrice: number | undefined;
+        let minStock: number | undefined;
+        if (entry.sellingPrice !== undefined) {
+          sellingPrice = parseStrictNumber(entry.sellingPrice, 'sellingPrice');
+          if (sellingPrice < 0 || sellingPrice > MAX_MONETARY_AMOUNT) {
+            throw new TransactionValidationError('Precio de venta fuera de rango en recepción', 422);
+          }
+        }
+        if (entry.minStock !== undefined) {
+          minStock = parseStrictNumber(entry.minStock, 'minStock');
+          if (!Number.isInteger(minStock) || minStock < 0 || minStock > MAX_QUANTITY) {
+            throw new TransactionValidationError('Stock mínimo inválido en recepción', 422);
+          }
+        }
+        validatedReceptionByProduct.set(entry.productId, { sellingPrice, minStock });
       }
     }
 
     for (const item of order.items) {
       const product = this.getProductById(item.productId);
-      if (!product) continue;
+      if (!product ||
+          !Number.isFinite(item.unitCost) || item.unitCost < 0 ||
+          !Number.isFinite(item.taxRate) || item.taxRate < 0 || item.taxRate > 100) {
+        throw new TransactionValidationError('La orden contiene productos o cantidades inválidas', 422);
+      }
+      validateQuantityForUnit(item.quantity, product.unit, product.name, 422);
+    }
+
+    for (const item of order.items) {
+      const product = this.getProductById(item.productId)!;
       const previousStock = product.stock;
-      const receptionItem = receptionItems?.find(entry => entry.productId === item.productId);
-      product.stock += item.quantity;
+      const receptionItem = validatedReceptionByProduct.get(item.productId);
+      product.stock = Number((product.stock + item.quantity).toFixed(3));
       if (receptionItem) {
-        if (Number.isFinite(Number(receptionItem.sellingPrice))) product.sellingPrice = Number(receptionItem.sellingPrice);
-        if (Number.isFinite(Number(receptionItem.minStock))) product.minStock = Math.max(0, Number(receptionItem.minStock));
+        if (receptionItem.sellingPrice !== undefined) product.sellingPrice = receptionItem.sellingPrice;
+        if (receptionItem.minStock !== undefined) product.minStock = receptionItem.minStock;
         product.location = 'Almacén principal';
       }
       product.updatedAt = new Date().toISOString();
@@ -1119,12 +1301,11 @@ class DataStore {
         throw new TransactionValidationError(`Producto no encontrado: ${String(item.productId || '')}`);
       }
 
-      const quantity = Number(item.quantity);
-      const discountPercent = Number(item.discountPercent ?? 0);
-      if (!Number.isInteger(quantity) || quantity <= 0) {
-        throw new TransactionValidationError(`Cantidad inválida para ${product.name}`);
-      }
-      if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) {
+      const quantity = validateQuantityForUnit(item.quantity, product.unit, product.name, 400);
+      const discountPercent = item.discountPercent === undefined
+        ? 0
+        : parseStrictNumber(item.discountPercent, `descuento de ${product.name}`);
+      if (discountPercent < 0 || discountPercent > 100) {
         throw new TransactionValidationError(`Descuento inválido para ${product.name}`);
       }
 
@@ -1177,11 +1358,13 @@ class DataStore {
   private validateSaleStock(items: SaleItem[], storeId?: string): void {
     const quantities = new Map<string, number>();
     for (const item of items) {
-      if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
+      const product = this.getProductById(item.productId);
+      if (!product) throw new TransactionValidationError('Uno de los productos no existe en el catálogo');
+      const qty = validateQuantityForUnit(item.quantity, product.unit, product.name, 400);
+      const total = Number(((quantities.get(item.productId) ?? 0) + qty).toFixed(3));
+      if (!Number.isFinite(total) || total > MAX_QUANTITY) {
         throw new TransactionValidationError('Cantidad de venta inválida');
       }
-      const total = (quantities.get(item.productId) ?? 0) + item.quantity;
-      if (!Number.isSafeInteger(total)) throw new TransactionValidationError('Cantidad de venta inválida');
       quantities.set(item.productId, total);
     }
 
@@ -1215,7 +1398,7 @@ class DataStore {
 
     const newSale: Sale = {
       ...saleData,
-      id: saleData.id || `sale-${Date.now()}`,
+      id: saleData.id || `sale-${Date.now()}-${randomBytes(3).toString('hex')}`,
       saleNumber,
       createdAt: now,
       updatedAt: now
@@ -1227,11 +1410,12 @@ class DataStore {
     for (const item of newSale.items) {
       const product = this.getProductById(item.productId);
       if (product) {
-        const stockEntry = newSale.storeId && newSale.storeId !== 'main-warehouse'
+        const isBranchSale = Boolean(newSale.storeId && newSale.storeId !== 'main-warehouse');
+        const stockEntry = isBranchSale
           ? this.data.storeStock.find(entry => entry.storeId === newSale.storeId && entry.productId === product.id)
           : undefined;
-        const prevStock = stockEntry?.quantity ?? product.stock;
-        const newStock = prevStock - item.quantity;
+        const prevStock = isBranchSale ? (stockEntry?.quantity ?? 0) : product.stock;
+        const newStock = Number((prevStock - item.quantity).toFixed(3));
 
         if (stockEntry) {
           stockEntry.quantity = newStock;

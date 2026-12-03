@@ -22,10 +22,27 @@ export interface OperationalAlert {
   detectedAt: string;
 }
 
+export interface AlertTransitionEvent {
+  code: string;
+  severity: 'WARN' | 'ERROR' | 'INFO';
+  state: 'TRIGGERED' | 'RESOLVED';
+  message: string;
+  timestamp: string;
+}
+
 export interface OperationalMetricsSnapshot {
   startedAt: string;
   uptimeSeconds: number;
   availabilityStatus: 'OPERATIONAL' | 'DEGRADED' | 'CRITICAL';
+  availability: {
+    observedAvailabilityPercent: number;
+    totalProbes: number;
+    successfulProbes: number;
+    failedProbes: number;
+    downtimeEventsCount: number;
+    lastDowntimeAt: string | null;
+    lastRecoveryAt: string | null;
+  };
   http: {
     totalRequests: number;
     byStatusClass: {
@@ -65,6 +82,7 @@ export interface OperationalMetricsSnapshot {
   };
   thresholds: typeof MONITORING_THRESHOLDS;
   activeAlerts: OperationalAlert[];
+  recentAlertEvents: AlertTransitionEvent[];
 }
 
 const MAX_LATENCY_SAMPLES = 500;
@@ -93,6 +111,12 @@ let rateLimitTimestamps: number[] = [];
 let dbConnected = false;
 let dbLastPingMs: number | null = null;
 let dbErrorCount = 0;
+let totalDbProbes = 0;
+let successfulDbProbes = 0;
+let failedDbProbes = 0;
+let downtimeEventsCount = 0;
+let lastDowntimeAt: string | null = null;
+let lastRecoveryAt: string | null = null;
 
 let salesCreated = 0;
 let salesCancelled = 0;
@@ -102,6 +126,15 @@ let purchaseOrdersReceived = 0;
 let userChanges = 0;
 
 const alertTimestamps = new Map<string, string>();
+let recentAlertEvents: AlertTransitionEvent[] = [];
+const MAX_ALERT_HISTORY = 50;
+
+function recordAlertTransition(event: AlertTransitionEvent): void {
+  recentAlertEvents.unshift(event);
+  if (recentAlertEvents.length > MAX_ALERT_HISTORY) {
+    recentAlertEvents = recentAlertEvents.slice(0, MAX_ALERT_HISTORY);
+  }
+}
 
 function pruneWindow(timestamps: number[], now = Date.now()): number[] {
   const cutoff = now - MONITORING_THRESHOLDS.burstWindowMs;
@@ -136,6 +169,12 @@ export function resetMetrics(): void {
   rateLimitTimestamps = [];
   dbLastPingMs = null;
   dbErrorCount = 0;
+  totalDbProbes = 0;
+  successfulDbProbes = 0;
+  failedDbProbes = 0;
+  downtimeEventsCount = 0;
+  lastDowntimeAt = null;
+  lastRecoveryAt = null;
   salesCreated = 0;
   salesCancelled = 0;
   stockAdjustments = 0;
@@ -143,6 +182,7 @@ export function resetMetrics(): void {
   purchaseOrdersReceived = 0;
   userChanges = 0;
   alertTimestamps.clear();
+  recentAlertEvents = [];
 }
 
 export function recordHttpRequest(statusCode: number, durationMs: number): void {
@@ -219,7 +259,44 @@ export function recordAccessDenied(requestId?: string, path?: string, requiredPe
 }
 
 export function recordDatabaseState(connected: boolean, pingMs?: number | null, isError = false): void {
+  const wasConnected = dbConnected;
+  const nowIso = new Date().toISOString();
   dbConnected = connected;
+  totalDbProbes += 1;
+  if (connected) {
+    successfulDbProbes += 1;
+    if (!wasConnected && totalDbProbes > 1) {
+      lastRecoveryAt = nowIso;
+      recordAlertTransition({
+        code: 'DB_DISCONNECTED',
+        severity: 'INFO',
+        state: 'RESOLVED',
+        message: 'Conexión con MongoDB recuperada; alerta DB_DISCONNECTED resuelta.',
+        timestamp: nowIso,
+      });
+      logger.info('monitoring.alert.resolved', {
+        message: 'Alerta DB_DISCONNECTED resuelta tras recuperación de MongoDB',
+        metadata: { code: 'DB_DISCONNECTED', recoveredAt: nowIso },
+      });
+    }
+  } else {
+    failedDbProbes += 1;
+    if (wasConnected) {
+      downtimeEventsCount += 1;
+      lastDowntimeAt = nowIso;
+      recordAlertTransition({
+        code: 'DB_DISCONNECTED',
+        severity: 'ERROR',
+        state: 'TRIGGERED',
+        message: 'Conexión con MongoDB perdida; servicio degradado.',
+        timestamp: nowIso,
+      });
+      logger.error('monitoring.alert.triggered', {
+        message: 'Alerta crítica DB_DISCONNECTED activada por caída de MongoDB',
+        metadata: { code: 'DB_DISCONNECTED', detectedAt: nowIso },
+      });
+    }
+  }
   if (pingMs !== undefined) {
     dbLastPingMs = pingMs === null ? null : Number(pingMs.toFixed(2));
   }
@@ -382,11 +459,23 @@ export function getOperationalMetrics(currentDbConnected?: boolean): Operational
   const hasErrorAlert = activeAlerts.some((alert) => alert.severity === 'ERROR');
   const hasWarnAlert = activeAlerts.some((alert) => alert.severity === 'WARN');
   const availabilityStatus = !isDbUp || hasErrorAlert ? 'CRITICAL' : hasWarnAlert ? 'DEGRADED' : 'OPERATIONAL';
+  const observedAvailabilityPercent = totalDbProbes > 0
+    ? Number(((successfulDbProbes / totalDbProbes) * 100).toFixed(2))
+    : (isDbUp ? 100 : 0);
 
   return {
     startedAt,
     uptimeSeconds: Math.floor((now - startedAtMs) / 1000),
     availabilityStatus,
+    availability: {
+      observedAvailabilityPercent,
+      totalProbes: totalDbProbes,
+      successfulProbes: successfulDbProbes,
+      failedProbes: failedDbProbes,
+      downtimeEventsCount,
+      lastDowntimeAt,
+      lastRecoveryAt,
+    },
     http: {
       totalRequests,
       byStatusClass: {
@@ -426,5 +515,6 @@ export function getOperationalMetrics(currentDbConnected?: boolean): Operational
     },
     thresholds: MONITORING_THRESHOLDS,
     activeAlerts,
+    recentAlertEvents: [...recentAlertEvents],
   };
 }

@@ -1,5 +1,15 @@
 import { Router, Request, Response, type NextFunction } from 'express';
-import { db, TransactionValidationError, type DatabaseSchema } from './dataStore';
+import {
+  db,
+  isValidIsoDateString,
+  MAX_MONETARY_AMOUNT,
+  parseStrictNumber,
+  TransactionValidationError,
+  validateQuantityForUnit,
+  validateTaxId,
+  validateWebsiteUrl,
+  type DatabaseSchema
+} from './dataStore';
 import { buildAuditEvents } from './audit';
 import { getMongoStatus, loadAuditEvents, MongoSnapshotConflictError, pingMongoDatabase } from './mongo';
 import { signAuthToken, verifyAuthToken, revokeAuthToken } from './security';
@@ -188,7 +198,7 @@ function requireAdmin(req: Request, res: Response, next: NextFunction): void {
 
 router.use((req: Request, res: Response, next: NextFunction) => {
   const isPublic =
-    (req.method === 'GET' && req.path === '/health') ||
+    (req.method === 'GET' && (req.path === '/health' || req.path === '/health/live' || req.path === '/health/ready')) ||
     (req.method === 'POST' && req.path === '/auth/login') ||
     (req.method === 'GET' && req.path === '/settings');
 
@@ -263,7 +273,37 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 router.use('/users', requireAdmin);
 router.use('/system', requireAdmin);
 
-// Health check operativo (público, sin exponer credenciales ni detalles internos sensibles)
+// Liveness probe: verifica únicamente que el proceso API está activo
+router.get('/health/live', (_req: Request, res: Response) => {
+  const memoryRssMb = Number((process.memoryUsage().rss / (1024 * 1024)).toFixed(2));
+  const metrics = getOperationalMetrics();
+  res.status(200).json({
+    status: 'ok',
+    check: 'liveness',
+    timestamp: new Date().toISOString(),
+    uptimeSeconds: metrics.uptimeSeconds,
+    memoryRssMb,
+  });
+});
+
+// Readiness probe: verifica que MongoDB está accesible y listo para persistir transacciones
+router.get('/health/ready', async (_req: Request, res: Response) => {
+  const mongoPing = await pingMongoDatabase();
+  const metrics = getOperationalMetrics(mongoPing.ok);
+  res.status(mongoPing.ok ? 200 : 503).json({
+    status: mongoPing.ok ? 'ready' : 'not_ready',
+    check: 'readiness',
+    timestamp: new Date().toISOString(),
+    availabilityStatus: metrics.availabilityStatus,
+    checks: {
+      api: 'up',
+      database: mongoPing.ok ? 'up' : 'down',
+      databaseLatencyMs: mongoPing.latencyMs,
+    },
+  });
+});
+
+// Health check operativo combinado (público, sin exponer credenciales ni detalles internos sensibles)
 router.get('/health', async (_req: Request, res: Response) => {
   const mongoPing = await pingMongoDatabase();
   const dbStatus = mongoPing.ok ? 'up' : 'down';
@@ -272,6 +312,8 @@ router.get('/health', async (_req: Request, res: Response) => {
 
   res.status(mongoPing.ok ? 200 : 503).json({
     status: mongoPing.ok ? 'ok' : 'degraded',
+    liveness: 'up',
+    readiness: dbStatus,
     message: mongoPing.ok
       ? 'Sistema de Inventario, Cotizaciones y Ventas API RESTful activo'
       : 'Servicio degradado: conexión con MongoDB no disponible',
@@ -655,95 +697,149 @@ router.get('/purchase-orders/suggestions', requirePermission('canManageInventory
   res.json({ success: true, data: db.getPurchaseSuggestions() });
 });
 
+function normalizePurchaseOrderItems(items: unknown) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new TransactionValidationError('Agregue al menos un producto', 400);
+  }
+  if (items.length > 500) {
+    throw new TransactionValidationError('La orden excede el límite máximo de 500 líneas', 422);
+  }
+  let subtotal = 0;
+  let taxTotal = 0;
+  const normalizedItems = items.map((rawItem: unknown, idx: number) => {
+    if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) {
+      throw new TransactionValidationError('Producto de compra inválido', 400);
+    }
+    const item = rawItem as Record<string, unknown>;
+    const productId = typeof item.productId === 'string' ? item.productId.trim() : '';
+    const product = db.getProductById(productId);
+    if (!product) throw new TransactionValidationError('Uno de los productos seleccionados no existe', 422);
+    const quantity = validateQuantityForUnit(item.quantity, product.unit, product.name, 400);
+    const unitCost = item.unitCost === undefined
+      ? product.costPrice
+      : parseStrictNumber(item.unitCost, `costo unitario de ${product.name}`);
+    const taxRate = item.taxRate === undefined
+      ? (product.taxRate ?? 18)
+      : parseStrictNumber(item.taxRate, `impuesto de ${product.name}`);
+    if (unitCost < 0 || unitCost > MAX_MONETARY_AMOUNT || taxRate < 0 || taxRate > 100) {
+      throw new TransactionValidationError('Costo unitario o impuesto fuera de rango válido', 422);
+    }
+    const itemSubtotal = Number((quantity * unitCost).toFixed(2));
+    const itemTax = Number(((itemSubtotal * taxRate) / 100).toFixed(2));
+    if (!Number.isFinite(itemSubtotal + itemTax)) {
+      throw new TransactionValidationError('Importe de compra inválido', 422);
+    }
+    subtotal += itemSubtotal;
+    taxTotal += itemTax;
+    return {
+      id: `oci-${Date.now()}-${idx}-${product.id}`,
+      productId: product.id,
+      sku: product.sku,
+      name: product.name,
+      unit: product.unit,
+      quantity,
+      unitCost,
+      taxRate,
+      subtotal: itemSubtotal,
+      taxAmount: itemTax,
+      total: Number((itemSubtotal + itemTax).toFixed(2))
+    };
+  });
+  return {
+    items: normalizedItems,
+    subtotal: Number(subtotal.toFixed(2)),
+    taxTotal: Number(taxTotal.toFixed(2)),
+    total: Number((subtotal + taxTotal).toFixed(2))
+  };
+}
+
 router.post('/purchase-orders', requirePermission('canManageInventory'), (req: Request, res: Response) => {
   try {
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({ success: false, error: 'Cuerpo de solicitud inválido' });
+    }
     const supplier = db.getSuppliers().find(item => item.id === req.body.supplierId);
     if (!supplier) return res.status(400).json({ success: false, error: 'Proveedor no válido' });
-    const items = Array.isArray(req.body.items) ? req.body.items : [];
-    if (!items.length) return res.status(400).json({ success: false, error: 'Agregue al menos un producto' });
 
-    let subtotal = 0;
-    let taxTotal = 0;
-    const normalizedItems = items.map((item: any) => {
-      if (!item || typeof item !== 'object') throw new TransactionValidationError('Producto de compra inválido');
-      const product = db.getProductById(item.productId);
-      if (!product) throw new Error('Uno de los productos seleccionados no existe');
-      const quantity = typeof item.quantity === 'number' || typeof item.quantity === 'string'
-        ? Number(item.quantity) : Number.NaN;
-      const rawCost = item.unitCost === undefined ? product.costPrice : item.unitCost;
-      const rawTax = item.taxRate === undefined ? product.taxRate ?? 18 : item.taxRate;
-      const unitCost = typeof rawCost === 'number' || typeof rawCost === 'string' ? Number(rawCost) : Number.NaN;
-      const taxRate = typeof rawTax === 'number' || typeof rawTax === 'string' ? Number(rawTax) : Number.NaN;
-      if (!Number.isSafeInteger(quantity) || quantity <= 0 ||
-          !Number.isFinite(unitCost) || unitCost < 0 ||
-          !Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) {
-        throw new TransactionValidationError('Cantidad entera positiva, costo e impuesto válidos son obligatorios');
-      }
-      const itemSubtotal = Number((quantity * unitCost).toFixed(2));
-      const itemTax = Number((itemSubtotal * taxRate / 100).toFixed(2));
-      if (!Number.isFinite(itemSubtotal + itemTax)) throw new TransactionValidationError('Importe de compra inválido');
-      subtotal += itemSubtotal;
-      taxTotal += itemTax;
-      return {
-        id: `oci-${Date.now()}-${product.id}`,
-        productId: product.id,
-        sku: product.sku,
-        name: product.name,
-        unit: product.unit,
-        quantity,
-        unitCost,
-        taxRate,
-        subtotal: itemSubtotal,
-        taxAmount: itemTax,
-        total: Number((itemSubtotal + itemTax).toFixed(2))
-      };
-    });
+    const requestedStatus = req.body.status === undefined ? 'DRAFT' : req.body.status;
+    if (requestedStatus !== 'DRAFT' && requestedStatus !== 'ISSUED') {
+      return res.status(422).json({ success: false, error: 'Estado inicial de orden de compra inválido (solo DRAFT o ISSUED)' });
+    }
+    const date = req.body.date === undefined ? new Date().toISOString().slice(0, 10) : req.body.date;
+    if (!isValidIsoDateString(date)) {
+      return res.status(400).json({ success: false, error: 'Fecha de emisión inválida (formato YYYY-MM-DD)' });
+    }
+    if (req.body.expectedDate !== undefined && req.body.expectedDate !== '' && !isValidIsoDateString(req.body.expectedDate)) {
+      return res.status(400).json({ success: false, error: 'Fecha esperada inválida (formato YYYY-MM-DD)' });
+    }
+
+    const calculation = normalizePurchaseOrderItems(req.body.items);
 
     const order = db.addPurchaseOrder({
       supplierId: supplier.id,
       supplierName: supplier.name,
       supplierTaxId: supplier.taxId,
-      date: req.body.date || new Date().toISOString().slice(0, 10),
-      expectedDate: req.body.expectedDate,
-      status: req.body.status || 'DRAFT',
-      items: normalizedItems,
-      subtotal: Number(subtotal.toFixed(2)),
-      taxTotal: Number(taxTotal.toFixed(2)),
-      total: Number((subtotal + taxTotal).toFixed(2)),
+      date,
+      expectedDate: req.body.expectedDate || undefined,
+      status: requestedStatus,
+      items: calculation.items,
+      subtotal: calculation.subtotal,
+      taxTotal: calculation.taxTotal,
+      total: calculation.total,
       currency: req.body.currency || db.getSettings().currencySymbol || 'S/.',
       paymentTerms: req.body.paymentTerms || supplier.paymentTerms || '',
       notes: req.body.notes || '',
       createdBy: req.body.createdBy || getAuthenticatedUser(req)?.name || 'Usuario'
     });
     res.status(201).json({ success: true, data: order });
-  } catch (error: any) {
-    res.status(400).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    res.status(400).json({ success: false, error: error instanceof Error ? error.message : 'Error al crear orden de compra' });
   }
 });
 
 router.put('/purchase-orders/:id', requirePermission('canManageInventory'), (req: Request, res: Response) => {
-  const allowedStatuses = ['DRAFT', 'ISSUED', 'RECEIVED', 'CANCELLED'];
-  if (req.body.status !== undefined && !allowedStatuses.includes(req.body.status)) {
-    return res.status(400).json({ success: false, error: 'Estado de orden inválido' });
+  try {
+    const allowedStatuses = ['DRAFT', 'ISSUED', 'RECEIVED', 'CANCELLED'];
+    if (req.body.status !== undefined && !allowedStatuses.includes(req.body.status)) {
+      return res.status(400).json({ success: false, error: 'Estado de orden inválido' });
+    }
+    if (req.body.expectedDate !== undefined && req.body.expectedDate !== '' && !isValidIsoDateString(req.body.expectedDate)) {
+      return res.status(400).json({ success: false, error: 'Fecha esperada inválida (formato YYYY-MM-DD)' });
+    }
+    const updates = pickAllowedFields<any>(req.body, [
+      'expectedDate', 'status', 'paymentTerms', 'notes', 'currency'
+    ]);
+    if (req.body.items !== undefined) {
+      const calculation = normalizePurchaseOrderItems(req.body.items);
+      updates.items = calculation.items;
+      updates.subtotal = calculation.subtotal;
+      updates.taxTotal = calculation.taxTotal;
+      updates.total = calculation.total;
+    }
+    const order = db.updatePurchaseOrder(req.params.id, updates);
+    if (!order) return res.status(404).json({ success: false, error: 'Orden de compra no encontrada' });
+    res.json({ success: true, data: order });
+  } catch (error: unknown) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'PUT /purchase-orders/:id', error, req);
   }
-  const updates = pickAllowedFields<any>(req.body, [
-    'expectedDate', 'status', 'paymentTerms', 'notes', 'currency'
-  ]);
-  const order = db.updatePurchaseOrder(req.params.id, updates);
-  if (!order) return res.status(404).json({ success: false, error: 'Orden de compra no encontrada' });
-  res.json({ success: true, data: order });
 });
 
 router.post('/purchase-orders/:id/receive', requirePermission('canManageInventory'), (req: Request, res: Response) => {
-  const receptionItems = Array.isArray(req.body.items) ? req.body.items : undefined;
+  const receptionItems = req.body?.items;
   let order;
   try {
     order = db.receivePurchaseOrder(req.params.id, getAuthenticatedUser(req)?.name || 'Usuario Almacén', receptionItems);
   } catch (error) {
     if (!(error instanceof TransactionValidationError)) throw error;
-    return res.status(400).json({ success: false, error: error.message });
+    return res.status(error.statusCode || 400).json({ success: false, error: error.message });
   }
-  if (!order) return res.status(400).json({ success: false, error: 'La orden ya fue recibida, cancelada o no existe' });
+  if (!order) return res.status(404).json({ success: false, error: 'Orden de compra no encontrada' });
   db.afterCommit(() => recordBusinessOperation('po_received'));
   db.afterCommit(() => logger.info('ops.purchase_order.received', {
     requestId: getRequestId(req),
@@ -757,7 +853,7 @@ router.post('/purchase-orders/:id/receive', requirePermission('canManageInventor
 
 router.delete('/purchase-orders/:id', requirePermission('canManageInventory'), requirePermission('canDeleteRecords'), (req: Request, res: Response) => {
   if (!db.deletePurchaseOrder(req.params.id)) {
-    return res.status(400).json({ success: false, error: 'La orden de compra no existe' });
+    return res.status(404).json({ success: false, error: 'La orden de compra no existe' });
   }
   res.json({ success: true });
 });
@@ -818,10 +914,14 @@ router.post('/suppliers', requirePermission('canManageContacts'), (req: Request,
     if (!name || !taxId) {
       return res.status(400).json({ success: false, error: 'Nombre y RUC/Identificación fiscal son obligatorios' });
     }
-    const newSup = db.addSupplier({ name, taxId, email: email || '', phone: phone || '', address, contactPerson, category, paymentTerms, status: status || 'Activo', notes });
+    const cleanTaxId = validateTaxId(taxId);
+    const newSup = db.addSupplier({ name, taxId: cleanTaxId, email: email || '', phone: phone || '', address, contactPerson, category, paymentTerms, status: status || 'Activo', notes });
     res.status(201).json({ success: true, data: newSup });
-  } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'POST /suppliers', error, req);
   }
 });
 
@@ -830,11 +930,17 @@ router.put('/suppliers/:id', requirePermission('canManageContacts'), (req: Reque
     const updates = pickAllowedFields<any>(req.body, [
       'name', 'taxId', 'email', 'phone', 'address', 'contactPerson', 'category', 'paymentTerms', 'status', 'notes'
     ]);
+    if (updates.taxId !== undefined) {
+      updates.taxId = validateTaxId(updates.taxId);
+    }
     const updated = db.updateSupplier(req.params.id, updates);
     if (!updated) return res.status(404).json({ success: false, error: 'Proveedor no encontrado' });
     res.json({ success: true, data: updated });
   } catch (error: unknown) {
-    handleInternalError(res, 'PUT /suppliers/:id', error);
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'PUT /suppliers/:id', error, req);
   }
 });
 
@@ -863,12 +969,13 @@ router.post('/customers', requirePermission('canManageContacts'), (req: Request,
     if (!name || !taxId) {
       return res.status(400).json({ success: false, error: 'Nombre y Documento de Identidad/RUC son obligatorios' });
     }
-    if (db.getCustomers().some(customer => customer.taxId.replace(/\D/g, '') === String(taxId).replace(/\D/g, ''))) {
+    const cleanTaxId = validateTaxId(taxId, documentType);
+    if (db.getCustomers().some(customer => customer.taxId.replace(/\D/g, '') === cleanTaxId.replace(/\D/g, ''))) {
       return res.status(409).json({ success: false, error: 'Ya existe un cliente registrado con ese documento' });
     }
     const newCust = db.addCustomer({ 
       name, 
-      taxId, 
+      taxId: cleanTaxId, 
       documentType,
       email: email || '', 
       phone: phone || '', 
@@ -880,8 +987,11 @@ router.post('/customers', requirePermission('canManageContacts'), (req: Request,
       notes: notes || '' 
     });
     res.status(201).json({ success: true, data: newCust });
-  } catch (error: any) {
-    res.status(500).json({ success: false, error: error.message });
+  } catch (error: unknown) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'POST /customers', error, req);
   }
 });
 
@@ -890,11 +1000,17 @@ router.put('/customers/:id', requirePermission('canManageContacts'), (req: Reque
     const updates = pickAllowedFields<any>(req.body, [
       'name', 'taxId', 'documentType', 'email', 'phone', 'address', 'city', 'creditLimit', 'paymentTerms', 'status', 'notes'
     ]);
+    if (updates.taxId !== undefined) {
+      updates.taxId = validateTaxId(updates.taxId, updates.documentType);
+    }
     const updated = db.updateCustomer(req.params.id, updates);
     if (!updated) return res.status(404).json({ success: false, error: 'Cliente no encontrado' });
     res.json({ success: true, data: updated });
   } catch (error: unknown) {
-    handleInternalError(res, 'PUT /customers/:id', error);
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'PUT /customers/:id', error, req);
   }
 });
 
@@ -1301,10 +1417,19 @@ router.put('/settings', requirePermission('canManageSettings'), (req: Request, r
       'companyName', 'taxId', 'phone', 'email', 'address', 'website', 'logoUrl',
       'currencySymbol', 'currencyCode', 'defaultTaxRate', 'quotePrefix', 'invoicePrefix', 'ticketPrefix', 'termsAndConditions'
     ]);
+    if (updates.website !== undefined) {
+      updates.website = validateWebsiteUrl(updates.website);
+    }
+    if (updates.taxId !== undefined) {
+      updates.taxId = validateTaxId(updates.taxId);
+    }
     const updated = db.updateSettings(updates);
     res.json({ success: true, data: updated });
   } catch (error: unknown) {
-    handleInternalError(res, 'PUT /settings', error);
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'PUT /settings', error, req);
   }
 });
 

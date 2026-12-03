@@ -1,0 +1,167 @@
+{
+  "incidentId": "INC-2026-001",
+  "environment": "isolated-local-replica-set",
+  "timeline": [
+    {
+      "timestamp": "2026-12-03T17:46:18.570Z",
+      "stage": "0_BASELINE",
+      "summary": "Servicio operativo normal antes del incidente (Replica Set local)",
+      "data": {
+        "healthStatus": "ok",
+        "readinessStatus": "ready",
+        "databaseLatencyMs": 1.6
+      }
+    },
+    {
+      "timestamp": "2026-12-03T17:46:28.990Z",
+      "stage": "1_DETECCION",
+      "summary": "Sondas /api/health y /api/health/ready detectan caída de MongoDB mientras /api/health/live mantiene 200",
+      "data": {
+        "livenessHttp": 200,
+        "readinessHttp": 503,
+        "healthHttp": 503,
+        "availabilityStatus": "CRITICAL",
+        "database": "down"
+      }
+    },
+    {
+      "timestamp": "2026-12-03T17:46:34.003Z",
+      "stage": "2_NOTIFICACION",
+      "summary": "Alerta crítica DB_DISCONNECTED activada y expuesta en /api/monitoring/alerts",
+      "data": {
+        "availabilityStatus": "CRITICAL",
+        "activeAlerts": [
+          {
+            "code": "DB_DISCONNECTED",
+            "severity": "ERROR",
+            "metric": "database.connected",
+            "currentValue": "false",
+            "threshold": "true",
+            "message": "Conexión con MongoDB no disponible; servicio degradado.",
+            "detectedAt": "2026-12-03T17:46:18.944Z"
+          },
+          {
+            "code": "HIGH_LATENCY_P95",
+            "severity": "ERROR",
+            "metric": "http.p95ResponseTimeMs",
+            "currentValue": 5016.27,
+            "threshold": 1500,
+            "message": "Latencia p95 (5016.27 ms) supera el umbral crítico (1500 ms).",
+            "detectedAt": "2026-12-03T17:46:28.988Z"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-12-03T17:46:39.060Z",
+      "stage": "3_CLASIFICACION",
+      "summary": "Clasificado como SEV-1 (Crítico): indisponibilidad de persistencia transaccional; escritura rechazada con HTTP 503 sin fuga en memoria",
+      "data": {
+        "severity": "SEV-1",
+        "writeAttemptHttp": 503,
+        "writeAttemptError": "No se pudo confirmar la operación en MongoDB. Revise el estado antes de reintentar."
+      }
+    },
+    {
+      "timestamp": "2026-12-03T17:46:39.063Z",
+      "stage": "4_DIAGNOSTICO",
+      "summary": "Logs estructurados JSONL confirman db.mongo.persistence_failed y db.mongo.ping_failed correlacionados por X-Request-Id",
+      "data": {
+        "errorEventsObserved": [
+          "http.request.server_error",
+          "db.mongo.persistence_failed",
+          "db.mongo.heartbeat_failed",
+          "http.request.critical_latency",
+          "db.mongo.ping_failed"
+        ],
+        "correlatedWriteLog": {
+          "timestamp": "2026-12-03T17:46:39.056Z",
+          "level": "ERROR",
+          "service": "phantom-erp-backend",
+          "event": "http.request.server_error",
+          "requestId": "inc-impact-write-001",
+          "method": "POST",
+          "path": "/api/products",
+          "statusCode": 503,
+          "durationMs": 5045.42
+        }
+      }
+    },
+    {
+      "timestamp": "2026-12-03T17:46:39.063Z",
+      "stage": "5_RESPUESTA",
+      "summary": "Ejecución de runbook: reinicio del nodo Replica Set MongoDB aislado en el mismo dbpath",
+      "data": {
+        "action": "restart_mongod_replset",
+        "port": 27030,
+        "replicaSet": "rsIncidentDemo"
+      }
+    },
+    {
+      "timestamp": "2026-12-03T17:46:40.822Z",
+      "stage": "6_RECUPERACION",
+      "summary": "MongoDB reconectado, /api/health/ready devuelve 200 y transacción de escritura confirmada con HTTP 201",
+      "data": {
+        "recoveryDurationMs": 22115,
+        "readinessAfter": {
+          "status": "ready",
+          "check": "readiness",
+          "timestamp": "2026-12-03T17:46:40.679Z",
+          "availabilityStatus": "CRITICAL",
+          "checks": {
+            "api": "up",
+            "database": "up",
+            "databaseLatencyMs": 13.32
+          }
+        },
+        "postRecoveryWriteHttp": 201
+      }
+    },
+    {
+      "timestamp": "2026-12-03T17:46:40.842Z",
+      "stage": "7_CIERRE",
+      "summary": "Incidente cerrado: DB_DISCONNECTED resuelta y disponibilidad observada registrada",
+      "data": {
+        "availabilityStatus": "CRITICAL",
+        "activeAlertsCount": 2,
+        "activeAlertCodes": [
+          "HIGH_5XX_ERROR_RATE",
+          "HIGH_LATENCY_P95"
+        ],
+        "observedAvailabilityPercent": 13.46,
+        "downtimeEventsCount": 1,
+        "recentAlertEvents": [
+          {
+            "code": "DB_DISCONNECTED",
+            "severity": "INFO",
+            "state": "RESOLVED",
+            "message": "Conexión con MongoDB recuperada; alerta DB_DISCONNECTED resuelta.",
+            "timestamp": "2026-12-03T17:46:40.669Z"
+          },
+          {
+            "code": "DB_DISCONNECTED",
+            "severity": "ERROR",
+            "state": "TRIGGERED",
+            "message": "Conexión con MongoDB perdida; servicio degradado.",
+            "timestamp": "2026-12-03T17:46:18.908Z"
+          }
+        ],
+        "httpSummary": {
+          "totalRequests": 9,
+          "byStatusClass": {
+            "2xx": 6,
+            "3xx": 0,
+            "4xx": 0,
+            "5xx": 3
+          },
+          "errorRate5xxPercent": 33.33,
+          "errorRate4xxPercent": 0,
+          "avgResponseTimeMs": 2249.63,
+          "p95ResponseTimeMs": 5045.42,
+          "maxResponseTimeMs": 5045.42,
+          "slowRequestsCount": 4
+        }
+      }
+    }
+  ]
+}
