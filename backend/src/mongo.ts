@@ -46,12 +46,31 @@ function getMongoClient(): MongoClient {
       serverSelectionTimeoutMS: 5000,
       connectTimeoutMS: 5000,
     });
-    client.on('close', () => {
+    client.on('topologyClosed', () => {
+      if (connected) {
+        connected = false;
+        recordDatabaseState(false, null, false);
+        logger.warn('db.mongo.disconnected', {
+          message: 'Conexión con MongoDB cerrada',
+        });
+      }
+    });
+    client.on('serverHeartbeatFailed', (event) => {
       connected = false;
-      recordDatabaseState(false, null, false);
-      logger.warn('db.mongo.disconnected', {
-        message: 'Conexión con MongoDB cerrada',
+      recordDatabaseState(false, null, true);
+      logger.error('db.mongo.heartbeat_failed', {
+        message: event.failure instanceof Error ? event.failure.message : 'Fallo de heartbeat en MongoDB',
       });
+    });
+    client.on('serverHeartbeatSucceeded', (event) => {
+      if (!connected) {
+        connected = true;
+        recordDatabaseState(true, event.duration, false);
+        logger.info('db.mongo.reconnected', {
+          durationMs: event.duration,
+          message: 'Conexión con MongoDB recuperada automáticamente',
+        });
+      }
     });
   }
   return client;

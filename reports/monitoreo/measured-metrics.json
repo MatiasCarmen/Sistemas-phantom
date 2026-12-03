@@ -1,0 +1,168 @@
+{
+  "capturedAt": "2026-12-03T15:40:33.962Z",
+  "environment": "local-isolated-test",
+  "health": {
+    "status": "ok",
+    "message": "Sistema de Inventario, Cotizaciones y Ventas API RESTful activo",
+    "timestamp": "2026-12-03T15:40:33.161Z",
+    "uptimeSeconds": 0,
+    "availabilityStatus": "OPERATIONAL",
+    "checks": {
+      "api": "up",
+      "database": "up",
+      "databaseLatencyMs": 2.19
+    },
+    "memoryRssMb": 99.31
+  },
+  "rbacMonitoringEndpoints": [
+    {
+      "endpoint": "/api/monitoring/metrics",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "endpoint": "/api/monitoring/alerts",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 403,
+      "collaborator": 403
+    },
+    {
+      "endpoint": "/api/monitoring/logs",
+      "anonymous": 401,
+      "admin": 200,
+      "warehouse": 403,
+      "cashier": 403,
+      "collaborator": 403
+    }
+  ],
+  "metrics": {
+    "startedAt": "2026-12-03T15:40:32.937Z",
+    "uptimeSeconds": 0,
+    "availabilityStatus": "DEGRADED",
+    "http": {
+      "totalRequests": 26,
+      "byStatusClass": {
+        "2xx": 7,
+        "3xx": 0,
+        "4xx": 18,
+        "5xx": 1
+      },
+      "errorRate5xxPercent": 3.85,
+      "errorRate4xxPercent": 69.23,
+      "avgResponseTimeMs": 19.63,
+      "p95ResponseTimeMs": 68.64,
+      "maxResponseTimeMs": 95.15,
+      "slowRequestsCount": 0
+    },
+    "security": {
+      "authSuccessCount": 0,
+      "authFailureCount": 5,
+      "authFailuresInWindow": 5,
+      "accessDeniedCount": 9,
+      "accessDeniedInWindow": 9,
+      "rateLimitedCount": 0,
+      "rateLimitedInWindow": 0
+    },
+    "database": {
+      "connected": true,
+      "lastPingMs": 1.19,
+      "errorCount": 0
+    },
+    "operations": {
+      "salesCreated": 0,
+      "salesCancelled": 0,
+      "stockAdjustments": 1,
+      "transfersCreated": 0,
+      "purchaseOrdersReceived": 0,
+      "userChanges": 0
+    },
+    "thresholds": {
+      "slowRequestWarnMs": 500,
+      "slowRequestErrorMs": 1500,
+      "errorRate5xxWarnPercent": 2,
+      "errorRate5xxErrorPercent": 5,
+      "minRequestsForErrorRate": 10,
+      "authFailureBurstCount": 5,
+      "accessDeniedBurstCount": 5,
+      "rateLimitBurstCount": 3,
+      "burstWindowMs": 300000
+    },
+    "activeAlerts": [
+      {
+        "code": "ELEVATED_5XX_ERROR_RATE",
+        "severity": "WARN",
+        "metric": "http.errorRate5xxPercent",
+        "currentValue": 3.85,
+        "threshold": 2,
+        "message": "Tasa de errores HTTP 5xx (3.85%) supera el umbral preventivo (2%).",
+        "detectedAt": "2026-12-03T15:40:33.784Z"
+      },
+      {
+        "code": "AUTH_FAILURE_BURST",
+        "severity": "WARN",
+        "metric": "security.authFailuresInWindow",
+        "currentValue": 5,
+        "threshold": 5,
+        "message": "5 fallos de autenticación en los últimos 5 minutos.",
+        "detectedAt": "2026-12-03T15:40:33.784Z"
+      },
+      {
+        "code": "ACCESS_DENIED_BURST",
+        "severity": "WARN",
+        "metric": "security.accessDeniedInWindow",
+        "currentValue": 9,
+        "threshold": 5,
+        "message": "9 rechazos HTTP 403 en los últimos 5 minutos.",
+        "detectedAt": "2026-12-03T15:40:33.784Z"
+      }
+    ]
+  },
+  "alerts": {
+    "availabilityStatus": "DEGRADED",
+    "activeAlerts": [
+      {
+        "code": "ELEVATED_5XX_ERROR_RATE",
+        "severity": "WARN",
+        "metric": "http.errorRate5xxPercent",
+        "currentValue": 3.7,
+        "threshold": 2,
+        "message": "Tasa de errores HTTP 5xx (3.7%) supera el umbral preventivo (2%).",
+        "detectedAt": "2026-12-03T15:40:33.784Z"
+      },
+      {
+        "code": "AUTH_FAILURE_BURST",
+        "severity": "WARN",
+        "metric": "security.authFailuresInWindow",
+        "currentValue": 5,
+        "threshold": 5,
+        "message": "5 fallos de autenticación en los últimos 5 minutos.",
+        "detectedAt": "2026-12-03T15:40:33.784Z"
+      },
+      {
+        "code": "ACCESS_DENIED_BURST",
+        "severity": "WARN",
+        "metric": "security.accessDeniedInWindow",
+        "currentValue": 9,
+        "threshold": 5,
+        "message": "9 rechazos HTTP 403 en los últimos 5 minutos.",
+        "detectedAt": "2026-12-03T15:40:33.784Z"
+      }
+    ],
+    "thresholds": {
+      "slowRequestWarnMs": 500,
+      "slowRequestErrorMs": 1500,
+      "errorRate5xxWarnPercent": 2,
+      "errorRate5xxErrorPercent": 5,
+      "minRequestsForErrorRate": 10,
+      "authFailureBurstCount": 5,
+      "accessDeniedBurstCount": 5,
+      "rateLimitBurstCount": 3,
+      "burstWindowMs": 300000
+    }
+  }
+}

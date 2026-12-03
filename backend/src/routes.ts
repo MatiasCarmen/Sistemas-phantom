@@ -249,9 +249,11 @@ router.get('/health', async (_req: Request, res: Response) => {
   const memoryRssMb = Number((process.memoryUsage().rss / (1024 * 1024)).toFixed(2));
   const metrics = getOperationalMetrics(mongoPing.ok);
 
-  res.json({
+  res.status(mongoPing.ok ? 200 : 503).json({
     status: mongoPing.ok ? 'ok' : 'degraded',
-    message: 'Sistema de Inventario, Cotizaciones y Ventas API RESTful activo',
+    message: mongoPing.ok
+      ? 'Sistema de Inventario, Cotizaciones y Ventas API RESTful activo'
+      : 'Servicio degradado: conexión con MongoDB no disponible',
     timestamp: new Date().toISOString(),
     uptimeSeconds: metrics.uptimeSeconds,
     availabilityStatus: metrics.availabilityStatus,
