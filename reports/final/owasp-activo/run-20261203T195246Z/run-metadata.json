@@ -1,0 +1,208 @@
+{
+  "tool": "run-owasp-zap-active-lab.mjs",
+  "startedAt": "2026-12-03T19:52:47.490Z",
+  "evaluatedCommit": "0dff55d606a68b5bad9e605a8da3d1baa34849c6",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpus": 12,
+    "totalMemGb": 31.6
+  },
+  "versions": {
+    "node": "v22.16.0",
+    "mongod": "9.0.4",
+    "zap": "2.17.1",
+    "java": [
+      "openjdk version \"17.0.21.1\" 2026-11-17",
+      "OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)",
+      "OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)"
+    ]
+  },
+  "ports": {
+    "mongo": 27028,
+    "api": 3055,
+    "zapApi": 8095
+  },
+  "isolation": {
+    "mongo": "127.0.0.1:27028 replicaSet=rsZapActiveLab (dbpath efímero)",
+    "database": "phantom_zap_lab_36e868be79d0",
+    "atlas": false,
+    "realData": false,
+    "replicaSetConfirmed": "rsZapActiveLab",
+    "databaseStatus": {
+      "success": true,
+      "status": {
+        "connected": true,
+        "database": "phantom_zap_lab_36e868be79d0",
+        "topology": "ReplicaSetWithPrimary",
+        "supportsTransactions": true
+      }
+    }
+  },
+  "phases": {
+    "verify-tree": "2026-12-03T19:52:47.493Z",
+    "mongo-start": "2026-12-03T19:52:47.829Z",
+    "backend-start": "2026-12-03T19:52:48.780Z",
+    "rbac": "2026-12-03T19:52:49.470Z",
+    "seed": "2026-12-03T19:52:50.123Z",
+    "zap-start": "2026-12-03T19:52:50.770Z",
+    "zap-plan": "2026-12-03T19:53:05.085Z",
+    "active-scan": "2026-12-03T19:53:17.257Z",
+    "post-active": "2026-12-03T20:10:52.288Z",
+    "collect": "2026-12-03T20:10:55.302Z",
+    "post-checks": "2026-12-03T20:10:57.509Z",
+    "zap-shutdown": "2026-12-03T20:10:57.543Z",
+    "shutdown": "2026-12-03T20:11:04.647Z"
+  },
+  "problems": [],
+  "warnings": [
+    "DomXssScanRule (40026): Firefox no está instalado y no hay driver compatible configurado para Chrome/Edge en entorno offline."
+  ],
+  "treeVerification": {
+    "commit": "0dff55d606a68b5bad9e605a8da3d1baa34849c6",
+    "tree": "fd1de879f05986969a17e31f9122e0f20fd89513",
+    "blobs": 176,
+    "mismatches": [
+      {
+        "path": "backend/src/dataStore.ts",
+        "reason": "blob-mismatch",
+        "sha256": "1a853e70f411e613232b74ed0f086144be267f711f30ef159f69950b81d40514"
+      },
+      {
+        "path": "backend/src/owasp-input-validation.test.mjs",
+        "reason": "blob-mismatch",
+        "sha256": "2ee22948aa08e01ec5ef5089132304d502631942f400eaed5126144aaaa9efc8"
+      },
+      {
+        "path": "backend/src/routes.ts",
+        "reason": "blob-mismatch",
+        "sha256": "85510f1954bf935176fbc663bae5456cbb32ab4935b8533d86df6a7332f5d6e5"
+      }
+    ],
+    "extraFiles": [
+      ".continuidad/ensayo-6b21c49bf7e5/backups/backup_20261203T174726645Z_0667fca05aa84bf2992d078a2735ebd3.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/backups/backup_20261203T174737827Z_a80a31a49e25473f9618c29d564b6aac.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/backups/backup_phantom_lab_6b21c49bf7e5_20261203T174737827Z_a80a31a49e25473f9618c29d564b6aac/archive.enc",
+      ".continuidad/ensayo-6b21c49bf7e5/backups/backup_phantom_lab_6b21c49bf7e5_20261203T174737827Z_a80a31a49e25473f9618c29d564b6aac/manifest.json",
+      ".continuidad/ensayo-6b21c49bf7e5/backups/integrity_20261203T174746511Z_76d7dc99d16e429283c0f6e5702e915e.json",
+      ".continuidad/ensayo-6b21c49bf7e5/backups/operation.lock",
+      ".continuidad/ensayo-6b21c49bf7e5/backups/restore_20261203T174746511Z_76d7dc99d16e429283c0f6e5702e915e.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/backups/restore_20261203T174756301Z_ed2f70d6af194999a72f9e2606b73db2.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/corrupt/backup_phantom_lab_6b21c49bf7e5_20261203T174737827Z_a80a31a49e25473f9618c29d564b6aac/archive.enc",
+      ".continuidad/ensayo-6b21c49bf7e5/corrupt/backup_phantom_lab_6b21c49bf7e5_20261203T174737827Z_a80a31a49e25473f9618c29d564b6aac/manifest.json",
+      ".continuidad/ensayo-6b21c49bf7e5/corrupt/connection-restore.dpapi",
+      ".continuidad/ensayo-6b21c49bf7e5/corrupt/operation.lock",
+      ".continuidad/ensayo-6b21c49bf7e5/corrupt/restore_20261203T174804661Z_19927b19cfbb4e8e871399e951760d7b.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/evidencia/backup_20261203T174726645Z_0667fca05aa84bf2992d078a2735ebd3.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/evidencia/backup_20261203T174737827Z_a80a31a49e25473f9618c29d564b6aac.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/evidencia/integrity_20261203T174746511Z_76d7dc99d16e429283c0f6e5702e915e.json",
+      ".continuidad/ensayo-6b21c49bf7e5/evidencia/manifiesto.json",
+      ".continuidad/ensayo-6b21c49bf7e5/evidencia/restore_20261203T174746511Z_76d7dc99d16e429283c0f6e5702e915e.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/evidencia/restore_20261203T174756301Z_ed2f70d6af194999a72f9e2606b73db2.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/evidencia/restore_20261203T174804661Z_19927b19cfbb4e8e871399e951760d7b.jsonl",
+      ".continuidad/ensayo-6b21c49bf7e5/evidencia/resultado.json",
+      ".continuidad/ensayo-6b21c49bf7e5/logs/phantom-erp.log",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/collection-02f30f06-9dec-4f91-b13b-f0daeb0263f2.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/collection-038046e2-4f1f-401b-9648-12c66147d89c.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/collection-1bc5f7ae-7bcd-4f61-a28c-bc5201704ba2.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/collection-432927d0-7607-4004-bcd9-695d766b5a6a.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/collection-519b6b45-eaff-4e6d-a08e-5536bee7c02b.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/collection-7db509c2-a259-4eb1-b293-e8a4844e900f.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/collection-e6f80c33-dda6-4d72-b275-afe05610575f.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/collection-f066ce05-d7f1-4db3-b390-76cc0cf3c16e.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/diagnostic.data/metrics.2026-12-03T17-47-23Z-00000",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/diagnostic.data/metrics.interim",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-09b11152-5540-4e76-9f2a-62bef391c8e3.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-31280764-9e51-4625-863e-f2dde52025d8.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-38197b90-8bce-4bdb-9198-711f4e7de807.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-4c6c26c9-aac2-4242-afcb-e1a6e827428f.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-53d72914-5bad-4a2a-83c3-6a43b85ef965.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-632f894b-b8bb-4219-9714-217415550ce3.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-64d03b77-35d8-4daf-ae2d-677027ef2497.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-a124979a-bf1f-4c83-8e9d-faecb73644d4.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-baa3641d-4e89-4844-be1d-09ab7aa5aeea.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-ee07a52e-a91d-44de-8c4c-b5db434c1981.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/index-f6630056-4c7b-41d2-b48d-b63b5595cb91.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/journal/WiredTigerLog.0000000001",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/journal/WiredTigerPreplog.0000000001",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/mongod.lock",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/sizeStorer.wt",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/storage.bson",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/WiredTiger",
+      ".continuidad/ensayo-6b21c49bf7e5/mongo-destino/WiredTiger.lock"
+    ],
+    "exact": false,
+    "allowOverlay": true
+  },
+  "harnessSha256": "e01c8a82114a55e92ab8b5d4f3145205ec8b2ca605277e6e7fde3cb6ecd88cb8",
+  "requestPlan": {
+    "total": 71,
+    "byMethod": {
+      "GET": 41,
+      "POST": 16,
+      "PUT": 7,
+      "DELETE": 7
+    },
+    "unplannedRoutes": [
+      "POST /auth/logout",
+      "POST /system/reset-demo"
+    ],
+    "excluded": {
+      "POST /auth/logout": "Revoca el JWT inyectado y dejaría el resto del escaneo sin autenticar.",
+      "POST /system/reset-demo": "Reinicia la base sintética y borra las entidades sembradas durante el escaneo."
+    }
+  },
+  "browserPreflight": {
+    "firefoxInstalled": false,
+    "chromePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "edgePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "requestedBrowser": null,
+    "requestedChromeDriver": null,
+    "configuredDomXssBrowser": null
+  },
+  "zapPlanId": "0",
+  "planDurationSec": 1070,
+  "zapNumberOfMessages": "16025",
+  "postScanChecks": {
+    "ready": 200,
+    "authMe": 200,
+    "products": 200,
+    "counts": {
+      "products": 415,
+      "users": 7,
+      "suppliers": 201
+    }
+  },
+  "zapExit": {
+    "code": 0,
+    "signal": null,
+    "at": "2026-12-03T20:11:04.371Z",
+    "phase": "zap-shutdown"
+  },
+  "mongodExit": {
+    "code": 0,
+    "sig": null,
+    "at": "2026-12-03T20:11:05.712Z",
+    "phase": "shutdown"
+  },
+  "finishedAt": "2026-12-03T20:11:05.946Z",
+  "durationSec": 1098,
+  "stability": {
+    "probes": 220,
+    "failedProbes": 0,
+    "failedSample": [],
+    "maxReadyMs": 1176.9,
+    "maxAuthMs": 1164.5,
+    "maxRssMb": 310.1,
+    "maxEventLoopMs": 1071.1,
+    "mongodUnexpectedExit": null
+  },
+  "reportsFresh": {
+    "html": true,
+    "json": true
+  },
+  "exit": {
+    "harnessExitCode": 0,
+    "reasons": []
+  }
+}

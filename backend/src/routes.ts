@@ -5,11 +5,31 @@ import {
   MAX_MONETARY_AMOUNT,
   parseStrictNumber,
   TransactionValidationError,
+  validateColorValue,
+  validateProductImageUrl,
+  validateProductUnit,
   validateQuantityForUnit,
+  validateSafeText,
   validateTaxId,
   validateWebsiteUrl,
   type DatabaseSchema
 } from './dataStore';
+
+const VALID_VOUCHER_TYPES = new Set(['FACTURA', 'BOLETA', 'TICKET']);
+const VALID_PAYMENT_METHODS = new Set(['CASH', 'CARD', 'TRANSFER', 'CREDIT', 'MIXED']);
+const VALID_QUOTE_STATUSES = new Set(['DRAFT', 'SENT', 'ACCEPTED', 'REJECTED', 'EXPIRED', 'CONVERTED']);
+const VALID_MOVEMENT_TYPES = new Set(['IN_PURCHASE', 'OUT_SALE', 'IN_ADJUSTMENT', 'OUT_ADJUSTMENT', 'RETURN']);
+
+function validateEnumOption(raw: unknown, allowed: Set<string>, fieldName: string): string {
+  if (typeof raw !== 'string') {
+    throw new TransactionValidationError(`${fieldName} inválido`, 400);
+  }
+  const clean = raw.trim().toUpperCase();
+  if (!allowed.has(clean)) {
+    throw new TransactionValidationError(`${fieldName} no permitido`, 400);
+  }
+  return clean;
+}
 import { buildAuditEvents } from './audit';
 import { getMongoStatus, loadAuditEvents, MongoSnapshotConflictError, pingMongoDatabase } from './mongo';
 import { signAuthToken, verifyAuthToken, revokeAuthToken } from './security';
@@ -537,34 +557,37 @@ router.post('/products', requirePermission('canManageInventory'), (req: Request,
     }
 
     const newProduct = db.addProduct({
-      name: String(name).trim(),
-      sku: sku ? String(sku).trim() : '',
-      barcode: req.body.barcode ? String(req.body.barcode).trim() : '',
-      description: req.body.description ? String(req.body.description) : '',
-      category: String(category).trim(),
-      brand: req.body.brand ? String(req.body.brand).trim() : '',
+      name: validateSafeText(name, 'nombre del producto', { maxLength: 254, allowEmpty: false }),
+      sku: validateSafeText(sku, 'SKU', { maxLength: 64, allowEmpty: true }),
+      barcode: validateSafeText(req.body.barcode, 'código de barras', { maxLength: 64, allowEmpty: true }),
+      description: validateSafeText(req.body.description, 'descripción', { maxLength: 2000, allowEmpty: true }),
+      category: validateSafeText(category, 'categoría', { maxLength: 120, allowEmpty: false }),
+      brand: validateSafeText(req.body.brand, 'marca', { maxLength: 120, allowEmpty: true }),
       costPrice: parsedCostPrice,
       sellingPrice: parsedSellingPrice,
       taxRate: parsedTaxRate,
       stock: parsedStock,
       minStock: parsedMinStock,
       maxStock: parsedMaxStock,
-      unit: unit ? String(unit).trim() : 'UND',
-      location: req.body.location ? String(req.body.location).trim() : '',
-      supplierId: req.body.supplierId ? String(req.body.supplierId).trim() : '',
-      supplierName: req.body.supplierName ? String(req.body.supplierName).trim() : '',
-      imageUrl: req.body.imageUrl ? String(req.body.imageUrl).trim() : ''
+      unit: unit === undefined || unit === '' ? 'UND' : validateProductUnit(unit),
+      location: validateSafeText(req.body.location, 'ubicación', { maxLength: 160, allowEmpty: true }),
+      supplierId: validateSafeText(req.body.supplierId, 'proveedor', { maxLength: 80, allowEmpty: true }),
+      supplierName: validateSafeText(req.body.supplierName, 'nombre de proveedor', { maxLength: 254, allowEmpty: true }),
+      imageUrl: validateProductImageUrl(req.body.imageUrl)
     });
 
     res.status(201).json({ success: true, data: newProduct });
   } catch (error: unknown) {
-    handleInternalError(res, 'POST /products', error);
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'POST /products', error, req);
   }
 });
 
 router.put('/products/:id', requirePermission('canManageInventory'), (req: Request, res: Response) => {
   try {
-    const allowedProductUpdates = pickAllowedFields(req.body, [
+    const allowedProductUpdates = pickAllowedFields<any>(req.body, [
       'name', 'sku', 'barcode', 'description', 'category', 'brand',
       'costPrice', 'sellingPrice', 'taxRate', 'stock', 'minStock', 'maxStock',
       'unit', 'location', 'supplierId', 'supplierName', 'imageUrl'
@@ -578,13 +601,37 @@ router.put('/products/:id', requirePermission('canManageInventory'), (req: Reque
         allowedProductUpdates[numericField] = val;
       }
     }
+    if (allowedProductUpdates.unit !== undefined) {
+      allowedProductUpdates.unit = validateProductUnit(allowedProductUpdates.unit);
+    }
+    if (allowedProductUpdates.imageUrl !== undefined) {
+      allowedProductUpdates.imageUrl = validateProductImageUrl(allowedProductUpdates.imageUrl);
+    }
+    for (const [field, label, maxLength, allowEmpty] of [
+      ['name', 'nombre del producto', 254, false],
+      ['sku', 'SKU', 64, true],
+      ['barcode', 'código de barras', 64, true],
+      ['description', 'descripción', 2000, true],
+      ['category', 'categoría', 120, false],
+      ['brand', 'marca', 120, true],
+      ['location', 'ubicación', 160, true],
+      ['supplierId', 'proveedor', 80, true],
+      ['supplierName', 'nombre de proveedor', 254, true],
+    ] as const) {
+      if (allowedProductUpdates[field] !== undefined) {
+        allowedProductUpdates[field] = validateSafeText(allowedProductUpdates[field], label, { maxLength, allowEmpty });
+      }
+    }
     const updated = db.updateProduct(req.params.id, allowedProductUpdates);
     if (!updated) {
       return res.status(404).json({ success: false, error: 'Producto no encontrado' });
     }
     res.json({ success: true, data: updated });
   } catch (error: unknown) {
-    handleInternalError(res, 'PUT /products/:id', error);
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'PUT /products/:id', error, req);
   }
 });
 
@@ -607,20 +654,25 @@ router.post('/products/adjust-stock', requirePermission('canManageInventory'), (
       return res.status(400).json({ success: false, error: 'Faltan parámetros requeridos para el ajuste de stock' });
     }
 
+    const cleanNotes = validateSafeText(notes, 'notas', { maxLength: 1000, allowEmpty: true });
+    const cleanCreatedBy = validateSafeText(createdBy, 'creado por', { maxLength: 160, allowEmpty: true });
+    const validatedType = !locationId
+      ? validateEnumOption(type, VALID_MOVEMENT_TYPES, 'tipo de movimiento') as any
+      : type;
     const result = locationId
       ? db.adjustStockByLocation({
           productId,
           locationId,
           newQuantity: newQuantity ?? Number(quantity),
-          notes,
-          createdBy
+          notes: cleanNotes,
+          createdBy: cleanCreatedBy
         })
       : db.adjustStock({
           productId,
-          type,
+          type: validatedType,
           quantity: Number(quantity),
-          notes,
-          createdBy
+          notes: cleanNotes,
+          createdBy: cleanCreatedBy
         });
 
     if (!result) {
@@ -638,6 +690,9 @@ router.post('/products/adjust-stock', requirePermission('canManageInventory'), (
 
     res.json({ success: true, data: result });
   } catch (error: any) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
     res.status(500).json({ success: false, error: error.message });
   }
 });
@@ -656,37 +711,47 @@ router.get('/stock-transfers/suggestions', requirePermission('canManageInventory
 });
 
 router.post('/stock-transfers', requirePermission('canManageInventory'), (req: Request, res: Response) => {
-  const items = Array.isArray(req.body.items) && req.body.items.length > 0
-    ? req.body.items
-    : [{ productId: req.body.productId, quantity: Number(req.body.quantity) }];
-  const transfers = [];
-  const guideNumber = db.createNextTransferGuideNumber();
-  for (const item of items) {
-    const quantity = Number(item.quantity);
-    if (!item.productId || quantity <= 0) continue;
-    const transfer = db.transferStock({
-      productId: item.productId,
-      toStoreId: req.body.toStoreId,
-      quantity,
-      guideNumber,
-      notes: req.body.notes,
-      transportSupplierId: req.body.transportSupplierId,
-      transportSupplierName: req.body.transportSupplierName,
-      createdBy: req.body.createdBy
-    });
-    if (!transfer) return res.status(400).json({ success: false, error: 'Una cantidad supera el stock disponible o la tienda destino no es válida' });
-    transfers.push(transfer);
+  try {
+    const cleanNotes = validateSafeText(req.body.notes, 'notas', { maxLength: 1000, allowEmpty: true });
+    const cleanTransportSupplierName = validateSafeText(req.body.transportSupplierName, 'proveedor de transporte', { maxLength: 254, allowEmpty: true });
+    const cleanCreatedBy = validateSafeText(req.body.createdBy, 'creado por', { maxLength: 160, allowEmpty: true });
+    const items = Array.isArray(req.body.items) && req.body.items.length > 0
+      ? req.body.items
+      : [{ productId: req.body.productId, quantity: Number(req.body.quantity) }];
+    const transfers = [];
+    const guideNumber = db.createNextTransferGuideNumber();
+    for (const item of items) {
+      const quantity = Number(item.quantity);
+      if (!item.productId || quantity <= 0) continue;
+      const transfer = db.transferStock({
+        productId: item.productId,
+        toStoreId: req.body.toStoreId,
+        quantity,
+        guideNumber,
+        notes: cleanNotes,
+        transportSupplierId: req.body.transportSupplierId,
+        transportSupplierName: cleanTransportSupplierName,
+        createdBy: cleanCreatedBy
+      });
+      if (!transfer) return res.status(400).json({ success: false, error: 'Una cantidad supera el stock disponible o la tienda destino no es válida' });
+      transfers.push(transfer);
+    }
+    if (transfers.length === 0) return res.status(400).json({ success: false, error: 'Indique al menos un producto y una cantidad válida' });
+    db.afterCommit(() => recordBusinessOperation('transfer_created'));
+    db.afterCommit(() => logger.info('ops.transfer.created', {
+      requestId: getRequestId(req),
+      method: req.method,
+      path: '/api/stock-transfers',
+      statusCode: 201,
+      metadata: { guideNumber, toStoreId: req.body.toStoreId, itemCount: transfers.length },
+    }));
+    res.status(201).json({ success: true, data: transfers });
+  } catch (error: unknown) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
+    handleInternalError(res, 'POST /stock-transfers', error, req);
   }
-  if (transfers.length === 0) return res.status(400).json({ success: false, error: 'Indique al menos un producto y una cantidad válida' });
-  db.afterCommit(() => recordBusinessOperation('transfer_created'));
-  db.afterCommit(() => logger.info('ops.transfer.created', {
-    requestId: getRequestId(req),
-    method: req.method,
-    path: '/api/stock-transfers',
-    statusCode: 201,
-    metadata: { guideNumber, toStoreId: req.body.toStoreId, itemCount: transfers.length },
-  }));
-  res.status(201).json({ success: true, data: transfers });
 });
 
 router.get('/purchase-orders', requireAnyPermission('canManageInventory', 'canManageContacts'), (req: Request, res: Response) => {
@@ -786,10 +851,10 @@ router.post('/purchase-orders', requirePermission('canManageInventory'), (req: R
       subtotal: calculation.subtotal,
       taxTotal: calculation.taxTotal,
       total: calculation.total,
-      currency: req.body.currency || db.getSettings().currencySymbol || 'S/.',
-      paymentTerms: req.body.paymentTerms || supplier.paymentTerms || '',
-      notes: req.body.notes || '',
-      createdBy: req.body.createdBy || getAuthenticatedUser(req)?.name || 'Usuario'
+      currency: validateSafeText(req.body.currency, 'moneda', { maxLength: 12, allowEmpty: true }) || db.getSettings().currencySymbol || 'S/.',
+      paymentTerms: validateSafeText(req.body.paymentTerms, 'condiciones de pago', { maxLength: 120, allowEmpty: true }) || supplier.paymentTerms || '',
+      notes: validateSafeText(req.body.notes, 'notas', { maxLength: 2000, allowEmpty: true }),
+      createdBy: validateSafeText(req.body.createdBy, 'creado por', { maxLength: 160, allowEmpty: true }) || getAuthenticatedUser(req)?.name || 'Usuario'
     });
     res.status(201).json({ success: true, data: order });
   } catch (error: unknown) {
@@ -812,6 +877,9 @@ router.put('/purchase-orders/:id', requirePermission('canManageInventory'), (req
     const updates = pickAllowedFields<any>(req.body, [
       'expectedDate', 'status', 'paymentTerms', 'notes', 'currency'
     ]);
+    if (updates.paymentTerms !== undefined) updates.paymentTerms = validateSafeText(updates.paymentTerms, 'condiciones de pago', { maxLength: 120, allowEmpty: true });
+    if (updates.notes !== undefined) updates.notes = validateSafeText(updates.notes, 'notas', { maxLength: 2000, allowEmpty: true });
+    if (updates.currency !== undefined) updates.currency = validateSafeText(updates.currency, 'moneda', { maxLength: 12, allowEmpty: true });
     if (req.body.items !== undefined) {
       const calculation = normalizePurchaseOrderItems(req.body.items);
       updates.items = calculation.items;
@@ -882,9 +950,16 @@ router.post('/categories', requirePermission('canManageInventory'), (req: Reques
     if (!name) {
       return res.status(400).json({ success: false, error: 'El nombre de la categoría es obligatorio' });
     }
-    const newCat = db.addCategory({ name, description, color });
+    const newCat = db.addCategory({
+      name: validateSafeText(name, 'nombre de categoría', { maxLength: 120, allowEmpty: false }),
+      description: validateSafeText(description, 'descripción de categoría', { maxLength: 500, allowEmpty: true }),
+      color: validateColorValue(color),
+    });
     res.status(201).json({ success: true, data: newCat });
   } catch (error: any) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
     res.status(500).json({ success: false, error: error.message });
   }
 });
@@ -915,7 +990,18 @@ router.post('/suppliers', requirePermission('canManageContacts'), (req: Request,
       return res.status(400).json({ success: false, error: 'Nombre y RUC/Identificación fiscal son obligatorios' });
     }
     const cleanTaxId = validateTaxId(taxId);
-    const newSup = db.addSupplier({ name, taxId: cleanTaxId, email: email || '', phone: phone || '', address, contactPerson, category, paymentTerms, status: status || 'Activo', notes });
+    const newSup = db.addSupplier({
+      name: validateSafeText(name, 'nombre del proveedor', { maxLength: 254, allowEmpty: false }),
+      taxId: cleanTaxId,
+      email: validateSafeText(email, 'correo', { maxLength: 254, allowEmpty: true }),
+      phone: validateSafeText(phone, 'teléfono', { maxLength: 64, allowEmpty: true }),
+      address: validateSafeText(address, 'dirección', { maxLength: 500, allowEmpty: true }),
+      contactPerson: validateSafeText(contactPerson, 'persona de contacto', { maxLength: 254, allowEmpty: true }),
+      category: validateSafeText(category, 'categoría', { maxLength: 120, allowEmpty: true }),
+      paymentTerms: validateSafeText(paymentTerms, 'condiciones de pago', { maxLength: 120, allowEmpty: true }),
+      status: validateSafeText(status, 'estado', { maxLength: 40, allowEmpty: true }) || 'Activo',
+      notes: validateSafeText(notes, 'notas', { maxLength: 2000, allowEmpty: true }),
+    });
     res.status(201).json({ success: true, data: newSup });
   } catch (error: unknown) {
     if (error instanceof TransactionValidationError) {
@@ -932,6 +1018,21 @@ router.put('/suppliers/:id', requirePermission('canManageContacts'), (req: Reque
     ]);
     if (updates.taxId !== undefined) {
       updates.taxId = validateTaxId(updates.taxId);
+    }
+    for (const [field, label, maxLength, allowEmpty] of [
+      ['name', 'nombre del proveedor', 254, false],
+      ['email', 'correo', 254, true],
+      ['phone', 'teléfono', 64, true],
+      ['address', 'dirección', 500, true],
+      ['contactPerson', 'persona de contacto', 254, true],
+      ['category', 'categoría', 120, true],
+      ['paymentTerms', 'condiciones de pago', 120, true],
+      ['status', 'estado', 40, true],
+      ['notes', 'notas', 2000, true],
+    ] as const) {
+      if (updates[field] !== undefined) {
+        updates[field] = validateSafeText(updates[field], label, { maxLength, allowEmpty });
+      }
     }
     const updated = db.updateSupplier(req.params.id, updates);
     if (!updated) return res.status(404).json({ success: false, error: 'Proveedor no encontrado' });
@@ -974,17 +1075,17 @@ router.post('/customers', requirePermission('canManageContacts'), (req: Request,
       return res.status(409).json({ success: false, error: 'Ya existe un cliente registrado con ese documento' });
     }
     const newCust = db.addCustomer({ 
-      name, 
+      name: validateSafeText(name, 'nombre del cliente', { maxLength: 254, allowEmpty: false }), 
       taxId: cleanTaxId, 
       documentType,
-      email: email || '', 
-      phone: phone || '', 
-      address: address || '',
-      city,
+      email: validateSafeText(email, 'correo', { maxLength: 254, allowEmpty: true }), 
+      phone: validateSafeText(phone, 'teléfono', { maxLength: 64, allowEmpty: true }), 
+      address: validateSafeText(address, 'dirección', { maxLength: 500, allowEmpty: true }),
+      city: validateSafeText(city, 'ciudad', { maxLength: 120, allowEmpty: true }),
       creditLimit: Number(creditLimit || 0),
-      paymentTerms: paymentTerms || 'Contado',
-      status: status || 'Activo',
-      notes: notes || '' 
+      paymentTerms: validateSafeText(paymentTerms, 'condiciones de pago', { maxLength: 120, allowEmpty: true }) || 'Contado',
+      status: validateSafeText(status, 'estado', { maxLength: 40, allowEmpty: true }) || 'Activo',
+      notes: validateSafeText(notes, 'notas', { maxLength: 2000, allowEmpty: true }) 
     });
     res.status(201).json({ success: true, data: newCust });
   } catch (error: unknown) {
@@ -1002,6 +1103,20 @@ router.put('/customers/:id', requirePermission('canManageContacts'), (req: Reque
     ]);
     if (updates.taxId !== undefined) {
       updates.taxId = validateTaxId(updates.taxId, updates.documentType);
+    }
+    for (const [field, label, maxLength, allowEmpty] of [
+      ['name', 'nombre del cliente', 254, false],
+      ['email', 'correo', 254, true],
+      ['phone', 'teléfono', 64, true],
+      ['address', 'dirección', 500, true],
+      ['city', 'ciudad', 120, true],
+      ['paymentTerms', 'condiciones de pago', 120, true],
+      ['status', 'estado', 40, true],
+      ['notes', 'notas', 2000, true],
+    ] as const) {
+      if (updates[field] !== undefined) {
+        updates[field] = validateSafeText(updates[field], label, { maxLength, allowEmpty });
+      }
     }
     const updated = db.updateCustomer(req.params.id, updates);
     if (!updated) return res.status(404).json({ success: false, error: 'Cliente no encontrado' });
@@ -1109,25 +1224,25 @@ router.post('/quotes', requirePermission('canManageQuotes'), (req: Request, res:
     }
 
     const newQuote = db.addQuote({
-      customerId: customerId || `cust-${Date.now()}`,
-      customerName,
-      customerTaxId: customerTaxId || '',
-      customerEmail: customerEmail || '',
-      customerPhone: customerPhone || '',
-      customerAddress: customerAddress || '',
+      customerId: validateSafeText(customerId, 'identificador de cliente', { maxLength: 80, allowEmpty: true }) || `cust-${Date.now()}`,
+      customerName: validateSafeText(customerName, 'nombre del cliente', { maxLength: 254, allowEmpty: false }),
+      customerTaxId: validateSafeText(customerTaxId, 'documento del cliente', { maxLength: 30, allowEmpty: true }),
+      customerEmail: validateSafeText(customerEmail, 'correo del cliente', { maxLength: 254, allowEmpty: true }),
+      customerPhone: validateSafeText(customerPhone, 'teléfono del cliente', { maxLength: 64, allowEmpty: true }),
+      customerAddress: validateSafeText(customerAddress, 'dirección del cliente', { maxLength: 500, allowEmpty: true }),
       date: date || new Date().toISOString().split('T')[0],
       expiryDate: expiryDate || new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0],
-      status: status || 'SENT',
+      status: (status ? validateEnumOption(status, VALID_QUOTE_STATUSES, 'estado de cotización') : 'SENT') as any,
       items: calculation.items,
       subtotal: calculation.subtotal,
       discountTotal: calculation.discountTotal,
       taxTotal: calculation.taxTotal,
       total: calculation.total,
-      currency: currency || db.getSettings().currencySymbol || 'S/.',
-      paymentTerms: paymentTerms || 'Contado / Transferencia',
-      notes: notes || '',
-      termsAndConditions: termsAndConditions || '',
-      createdBy: createdBy || 'Asesor Comercial'
+      currency: validateSafeText(currency, 'moneda', { maxLength: 12, allowEmpty: true }) || db.getSettings().currencySymbol || 'S/.',
+      paymentTerms: validateSafeText(paymentTerms, 'condiciones de pago', { maxLength: 120, allowEmpty: true }) || 'Contado / Transferencia',
+      notes: validateSafeText(notes, 'notas', { maxLength: 2000, allowEmpty: true }),
+      termsAndConditions: validateSafeText(termsAndConditions, 'términos y condiciones', { maxLength: 4000, allowEmpty: true }),
+      createdBy: validateSafeText(createdBy, 'creado por', { maxLength: 160, allowEmpty: true }) || 'Asesor Comercial'
     });
 
     res.status(201).json({ success: true, data: newQuote });
@@ -1153,6 +1268,25 @@ router.put('/quotes/:id', requirePermission('canManageQuotes'), (req: Request, r
       'customerAddress', 'date', 'expiryDate', 'status', 'currency',
       'paymentTerms', 'notes', 'termsAndConditions'
     ]);
+    if (updates.status !== undefined) {
+      updates.status = validateEnumOption(updates.status, VALID_QUOTE_STATUSES, 'estado de cotización');
+    }
+    for (const [field, label, maxLength, allowEmpty] of [
+      ['customerId', 'identificador de cliente', 80, true],
+      ['customerName', 'nombre del cliente', 254, false],
+      ['customerTaxId', 'documento del cliente', 30, true],
+      ['customerEmail', 'correo del cliente', 254, true],
+      ['customerPhone', 'teléfono del cliente', 64, true],
+      ['customerAddress', 'dirección del cliente', 500, true],
+      ['currency', 'moneda', 12, true],
+      ['paymentTerms', 'condiciones de pago', 120, true],
+      ['notes', 'notas', 2000, true],
+      ['termsAndConditions', 'términos y condiciones', 4000, true],
+    ] as const) {
+      if (updates[field] !== undefined) {
+        updates[field] = validateSafeText(updates[field], label, { maxLength, allowEmpty });
+      }
+    }
 
     if (Array.isArray(req.body.items) && req.body.items.length > 0) {
       const calculation = db.calculateTransaction(req.body.items);
@@ -1188,10 +1322,10 @@ router.post('/quotes/:id/convert-to-sale', requirePermission('canManageQuotes'),
   try {
     const { voucherType, paymentMethod, sellerName, storeId } = req.body;
     const result = db.convertQuoteToSale(req.params.id, {
-      voucherType,
-      paymentMethod,
-      sellerName,
-      storeId
+      voucherType: (voucherType !== undefined ? validateEnumOption(voucherType, VALID_VOUCHER_TYPES, 'tipo de comprobante') : undefined) as any,
+      paymentMethod: (paymentMethod !== undefined ? validateEnumOption(paymentMethod, VALID_PAYMENT_METHODS, 'método de pago') : undefined) as any,
+      sellerName: validateSafeText(sellerName, 'vendedor', { maxLength: 160, allowEmpty: true }) || undefined,
+      storeId: validateSafeText(storeId, 'tienda', { maxLength: 80, allowEmpty: true }) || undefined
     });
 
     if (!result) {
@@ -1324,14 +1458,21 @@ router.post('/sales', requirePermission('canManageSales'), (req: Request, res: R
       return res.status(400).json({ success: false, error: 'El importe pagado no es válido para el total calculado' });
     }
 
+    const validatedVoucherType = (voucherType === undefined || voucherType === ''
+      ? 'FACTURA'
+      : validateEnumOption(voucherType, VALID_VOUCHER_TYPES, 'tipo de comprobante')) as any;
+    const validatedPaymentMethod = (paymentMethod === undefined || paymentMethod === ''
+      ? 'CASH'
+      : validateEnumOption(paymentMethod, VALID_PAYMENT_METHODS, 'método de pago')) as any;
+
     const newSale = db.addSale({
-      voucherType: voucherType || 'FACTURA',
-      customerId: customerId || `cust-${Date.now()}`,
-      customerName,
-      customerTaxId: customerTaxId || '',
-      customerEmail: customerEmail || '',
-      customerPhone: customerPhone || '',
-      customerAddress: customerAddress || '',
+      voucherType: validatedVoucherType,
+      customerId: validateSafeText(customerId, 'identificador de cliente', { maxLength: 80, allowEmpty: true }) || `cust-${Date.now()}`,
+      customerName: validateSafeText(customerName, 'nombre del cliente', { maxLength: 254, allowEmpty: false }),
+      customerTaxId: validateSafeText(customerTaxId, 'documento del cliente', { maxLength: 30, allowEmpty: true }),
+      customerEmail: validateSafeText(customerEmail, 'correo del cliente', { maxLength: 254, allowEmpty: true }),
+      customerPhone: validateSafeText(customerPhone, 'teléfono del cliente', { maxLength: 64, allowEmpty: true }),
+      customerAddress: validateSafeText(customerAddress, 'dirección del cliente', { maxLength: 500, allowEmpty: true }),
       date: date || new Date().toISOString().split('T')[0],
       storeId: storeId || undefined,
       items: calculation.items,
@@ -1339,15 +1480,15 @@ router.post('/sales', requirePermission('canManageSales'), (req: Request, res: R
       discountTotal: calculation.discountTotal,
       taxTotal: calculation.taxTotal,
       total: calculation.total,
-      currency: currency || db.getSettings().currencySymbol || 'S/.',
-      paymentMethod: paymentMethod || 'CASH',
+      currency: validateSafeText(currency, 'moneda', { maxLength: 12, allowEmpty: true }) || db.getSettings().currencySymbol || 'S/.',
+      paymentMethod: validatedPaymentMethod,
       paymentStatus: requestedPaymentStatus,
       paidAmount: requestedPaymentStatus === 'PAID' ? calculation.total : requestedPaidAmount,
       dueAmount: Number((calculation.total - (requestedPaymentStatus === 'PAID' ? calculation.total : requestedPaidAmount)).toFixed(2)),
       quoteIdReference,
       quoteNumberReference,
-      notes: notes || '',
-      sellerName: sellerName || 'Cajero Principal',
+      notes: validateSafeText(notes, 'notas', { maxLength: 2000, allowEmpty: true }),
+      sellerName: validateSafeText(sellerName, 'vendedor', { maxLength: 160, allowEmpty: true }) || 'Cajero Principal',
       status: 'COMPLETED'
     });
 
@@ -1381,7 +1522,8 @@ router.post('/sales/:id/cancel', requirePermission('canManageSales'), requirePer
       return res.status(400).json({ success: false, error: 'Debe especificar el motivo de anulación' });
     }
 
-    const cancelled = db.cancelSale(req.params.id, reason);
+    const cleanReason = validateSafeText(reason, 'motivo de anulación', { maxLength: 500, allowEmpty: false });
+    const cancelled = db.cancelSale(req.params.id, cleanReason);
     if (!cancelled) {
       return res.status(404).json({ success: false, error: 'Venta no encontrada o ya se encuentra anulada' });
     }
@@ -1397,6 +1539,9 @@ router.post('/sales/:id/cancel', requirePermission('canManageSales'), requirePer
 
     res.json({ success: true, data: cancelled, message: 'Venta anulada y stock devuelto exitosamente al inventario' });
   } catch (error: any) {
+    if (error instanceof TransactionValidationError) {
+      return res.status(error.statusCode || 400).json({ success: false, error: error.message });
+    }
     res.status(500).json({ success: false, error: error.message });
   }
 });
@@ -1422,6 +1567,21 @@ router.put('/settings', requirePermission('canManageSettings'), (req: Request, r
     }
     if (updates.taxId !== undefined) {
       updates.taxId = validateTaxId(updates.taxId);
+    }
+    for (const [field, label, maxLength, allowEmpty] of [
+      ['name', 'nombre del proveedor', 254, false],
+      ['email', 'correo', 254, true],
+      ['phone', 'teléfono', 64, true],
+      ['address', 'dirección', 500, true],
+      ['contactPerson', 'persona de contacto', 254, true],
+      ['category', 'categoría', 120, true],
+      ['paymentTerms', 'condiciones de pago', 120, true],
+      ['status', 'estado', 40, true],
+      ['notes', 'notas', 2000, true],
+    ] as const) {
+      if (updates[field] !== undefined) {
+        updates[field] = validateSafeText(updates[field], label, { maxLength, allowEmpty });
+      }
     }
     const updated = db.updateSettings(updates);
     res.json({ success: true, data: updated });

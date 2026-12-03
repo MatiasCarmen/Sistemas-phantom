@@ -1,0 +1,143 @@
+{
+  "generatedAt": "2026-12-03T19:35:08.396Z",
+  "evaluatedCommit": "bb18ae60b4bfe13ca28cfaa8b661c58ca121772e",
+  "evaluatedTree": "d66c2ef1014d5264727d071864b78719acdb593d",
+  "evaluatedBlobs": 168,
+  "treeExactMatch": true,
+  "harness": "scripts/security/run-owasp-zap-active-lab.mjs",
+  "harnessSha256": "47c89dbf830b73fbc52c5afa2821b5701298edba6df0f9ea58c8dd62c5916aba",
+  "runId": "run-20261203T185829Z",
+  "startedAt": "2026-12-03T18:58:31.106Z",
+  "finishedAt": "2026-12-03T19:30:27.460Z",
+  "durationSec": 1916,
+  "exitCodes": {
+    "harnessExitCode": 0,
+    "reasons": []
+  },
+  "zapExit": {
+    "code": 0,
+    "signal": null,
+    "at": "2026-12-03T19:30:26.416Z",
+    "phase": "zap-shutdown"
+  },
+  "mongodExit": {
+    "code": 0,
+    "sig": null,
+    "at": "2026-12-03T19:30:27.212Z",
+    "phase": "shutdown"
+  },
+  "files": {
+    "backend-phantom-erp.log.1.sanitized.txt": {
+      "bytes": 5242739,
+      "sha256": "3cc074c18b8e276c661b5b90484c7d19281e3358921d7265124a66d8ea9e570f"
+    },
+    "backend-phantom-erp.log.sanitized.txt": {
+      "bytes": 31946,
+      "sha256": "852ba63e0a621b8278793d49282c43fac08d0136763a35a5a4ede76018a54cf9"
+    },
+    "backend-requests.ndjson": {
+      "bytes": 3431336,
+      "sha256": "c48a5df48d4a321086da4270b74b211947e3d870ead730ba4e1bc60476240529"
+    },
+    "coverage.json": {
+      "bytes": 29065,
+      "sha256": "17481c4dadc3a336a0ce5c450545236449aa7fed279785e573b19048ba59946e"
+    },
+    "exit-code.txt": {
+      "bytes": 20,
+      "sha256": "5d98bfb7a736176f5a4d9501abc139ec12464c7052db5088192129602268680d"
+    },
+    "harness.log": {
+      "bytes": 3989,
+      "sha256": "638ffa86c2d2728a1b68c619a90511a6f66db1343b9d12cd0e56b1218a64b181"
+    },
+    "mongod.log.sanitized.txt": {
+      "bytes": 8242744,
+      "sha256": "d06553a74cfe8ec898c8e029d4f13accdb66dec60ac7bee17cc2c5f53fb459f1"
+    },
+    "rbac-matrix.json": {
+      "bytes": 12616,
+      "sha256": "9e85b07517b3d20ac4ef4f7f0d1b7e2feb3207d0f28c58afeaaf4bad6678c629"
+    },
+    "run-metadata.json": {
+      "bytes": 3461,
+      "sha256": "ac6710545c4987262556114fe15672b62348d1acae12cc90bf0f7edcaecb76e9"
+    },
+    "seed-results.json": {
+      "bytes": 1820,
+      "sha256": "cb8c229853f08cfbf6e0e228030aad70db4bdc44146dbefa49c7460574b30774"
+    },
+    "stability-probes.json": {
+      "bytes": 116195,
+      "sha256": "e9b6bbab81aa7b60dfffb163df5b86358637bfc610e32a40163af57204ce46a2"
+    },
+    "zap-alerts-api.json": {
+      "bytes": 5722652,
+      "sha256": "45440c2052866f4212312ee408b0235f2ceb90e4ba3783f0edb066d8b3547d02"
+    },
+    "zap-alerts-summary-api.json": {
+      "bytes": 100,
+      "sha256": "25545fcf1b65125ee899b7ee72bb1e7afd9cfe11255cd9c7a845c76c7243054b"
+    },
+    "zap-ascan-default-policy-rules.json": {
+      "bytes": 19225,
+      "sha256": "71d3672b1bafe6a2369617565a4c1d229a313a3d85293d08038759843ee72c3c"
+    },
+    "zap-ascan-progress.json": {
+      "bytes": 13186,
+      "sha256": "f55ebb27c64c5849e3cfb4ba4abb9edd7aa319499b7acbffb9eca7d37f7b3d51"
+    },
+    "zap-ascan-scans.json": {
+      "bytes": 151,
+      "sha256": "b3dd23ea201c2c78a2d8cdc919d0ca63c575b245b23ec74c08a3e02f696a4457"
+    },
+    "zap-ascan-timeline.json": {
+      "bytes": 13124,
+      "sha256": "cde7dda3a8ef8e445f7b5c7d0ec049c6f4b679e760a763def840c8bbcc904cfc"
+    },
+    "zap-console.sanitized.txt": {
+      "bytes": 343161,
+      "sha256": "aa6074038caa25d2ea58fc1f2b0295d7adfe49bc74f4e84dddd3233865e35580"
+    },
+    "zap-installed-addons.json": {
+      "bytes": 41069,
+      "sha256": "1f7b8a0aaea85b94951fec7b719ecdb52eb3870adfe7ee2965e7a134b9bb9acc"
+    },
+    "zap-plan-progress.json": {
+      "bytes": 7129,
+      "sha256": "510e6d8433e0ac74c201f22f34be683e9e430a157e28e53801d5fa4be8a32e46"
+    },
+    "zap-plan.sanitized.yaml": {
+      "bytes": 10333,
+      "sha256": "c715cdcc6137b8daaf263f9a059361dfa3390a6b5d525bd9ae3e6e1cceeec0b4"
+    },
+    "zap-pscan-records-to-scan.json": {
+      "bytes": 26,
+      "sha256": "b69823a3265cd120e38de644f747d158da4623669bad369858f94ce15a5c32e2"
+    },
+    "zap-pscan-rules.json": {
+      "bytes": 12263,
+      "sha256": "1cf4f22ed4c4e41a4b4b55f5d1b154696a7aa60fd30d731cdd6408c5fe50bc9c"
+    },
+    "zap-report.html": {
+      "bytes": 3369963,
+      "sha256": "4bd20d78af62ac31c059cf2218f2c320fd60b9fed5174ad61dd0c41eef42478e"
+    },
+    "zap-report.json": {
+      "bytes": 4516717,
+      "sha256": "31f2fc312aa275def9475e93cf2d497b300784be7e847b1f25d1bc7a98f2c7f5"
+    },
+    "zap-stats.json": {
+      "bytes": 9824,
+      "sha256": "a8d7e9ae84985b0137a63e0bb79b59c4d4825d130d5ff5b194e7d2b06fa51d38"
+    },
+    "zap-urls.json": {
+      "bytes": 3872,
+      "sha256": "3f046d4c81553ba0719cb22a3ba3615a212b6b15dd3953c113965f775c62a7d7"
+    },
+    "zap.log.sanitized.txt": {
+      "bytes": 335702,
+      "sha256": "db5bdfd4b706820453caa4ebd10a5c9d3ff6efe02c29159f1057ac23bacadf63"
+    }
+  }
+}

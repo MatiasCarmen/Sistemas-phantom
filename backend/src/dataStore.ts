@@ -180,6 +180,106 @@ export function validateTaxId(raw: unknown, documentType?: unknown): string {
   return clean;
 }
 
+const ALLOWED_PRODUCT_UNITS = new Set([
+  'UND', 'CJ', 'CAJA', 'PAQ', 'KG', 'G', 'GR', 'L', 'LT', 'LTS', 'ML',
+  'M', 'MT', 'MTS', 'CM', 'M2', 'M3', 'PZA', 'DOC', 'BOL', 'PAR', 'JGO',
+  'ROL', 'GL', 'OZ', 'LB', 'TON'
+]);
+
+const ALLOWED_CATEGORY_COLORS = new Set([
+  'blue', 'green', 'red', 'indigo', 'emerald', 'amber', 'purple', 'pink',
+  'cyan', 'teal', 'orange', 'slate', 'zinc', 'gray', 'yellow', 'violet',
+  'rose', 'sky', 'lime', 'fuchsia', 'black', 'white'
+]);
+
+/**
+ * Valida unidades de medida de producto contra el catálogo comercial permitido
+ * (UND, CJ, CAJA, PAQ, KG, MTS, LTS, M2, PZA, etc.), rechazando palabras arbitrarias, HTML y SQL.
+ */
+export function validateProductUnit(raw: unknown): string {
+  if (typeof raw !== 'string') {
+    throw new TransactionValidationError('La unidad de medida debe ser una cadena de texto válida', 400);
+  }
+  const clean = raw.trim().toUpperCase();
+  if (!ALLOWED_PRODUCT_UNITS.has(clean)) {
+    throw new TransactionValidationError(
+      'Unidad de medida no permitida (ej. UND, CJ, PAQ, KG, MTS, LTS, PZA)',
+      400
+    );
+  }
+  return clean;
+}
+
+/**
+ * Valida texto de negocio libre (nombres, descripciones, notas, categorías) preservando
+ * acentos y puntuación legítima, pero rechazando bytes nulos y etiquetas/delimitadores HTML (< o >).
+ */
+export function validateSafeText(
+  raw: unknown,
+  fieldName: string,
+  options: { maxLength?: number; allowEmpty?: boolean } = {}
+): string {
+  const { maxLength = 500, allowEmpty = true } = options;
+  if (raw === undefined || raw === null) {
+    if (allowEmpty) return '';
+    throw new TransactionValidationError(`El campo ${fieldName} es obligatorio`, 400);
+  }
+  if (typeof raw !== 'string') {
+    throw new TransactionValidationError(`El campo ${fieldName} debe ser una cadena de texto válida`, 400);
+  }
+  const trimmed = raw.trim();
+  if (!allowEmpty && trimmed === '') {
+    throw new TransactionValidationError(`El campo ${fieldName} es obligatorio`, 400);
+  }
+  if (trimmed.length > maxLength) {
+    throw new TransactionValidationError(`El campo ${fieldName} supera el máximo de ${maxLength} caracteres`, 400);
+  }
+  if (/[\0<>]/.test(trimmed)) {
+    throw new TransactionValidationError(`El campo ${fieldName} contiene caracteres no permitidos (<, > o NUL)`, 400);
+  }
+  return trimmed;
+}
+
+/**
+ * Valida identificador de color de categoría (nombre de paleta permitido o hexadecimal #RGB/#RRGGBB).
+ */
+export function validateColorValue(raw: unknown): string {
+  if (raw === undefined || raw === null || raw === '') {
+    return 'blue';
+  }
+  if (typeof raw !== 'string') {
+    throw new TransactionValidationError('El color debe ser una cadena de texto válida', 400);
+  }
+  const trimmed = raw.trim();
+  const isHex = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(trimmed);
+  if (!isHex && !ALLOWED_CATEGORY_COLORS.has(trimmed.toLowerCase())) {
+    throw new TransactionValidationError('Color inválido', 400);
+  }
+  return isHex ? trimmed : trimmed.toLowerCase();
+}
+
+/**
+ * Valida URL o ruta local de imagen de producto (/assets/... o http(s)://...).
+ */
+export function validateProductImageUrl(raw: unknown): string {
+  if (raw === undefined || raw === null) return '';
+  if (typeof raw !== 'string') {
+    throw new TransactionValidationError('La URL de imagen debe ser una cadena de texto válida', 400);
+  }
+  const trimmed = raw.trim();
+  if (trimmed === '') return '';
+  if (/[\s'"<>`;\\]/.test(trimmed) || trimmed.includes('..')) {
+    throw new TransactionValidationError('URL de imagen inválida', 400);
+  }
+  if (trimmed.startsWith('/assets/')) {
+    if (!/^\/assets\/[A-Za-z0-9._-]+$/.test(trimmed)) {
+      throw new TransactionValidationError('Ruta de imagen local inválida', 400);
+    }
+    return trimmed;
+  }
+  return validateWebsiteUrl(trimmed);
+}
+
 export interface DatabaseSchema {
   products: Product[];
   categories: Category[];

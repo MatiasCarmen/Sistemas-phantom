@@ -1,0 +1,130 @@
+{
+  "tool": "run-owasp-zap-active-lab.mjs",
+  "startedAt": "2026-12-03T18:58:31.106Z",
+  "evaluatedCommit": "bb18ae60b4bfe13ca28cfaa8b661c58ca121772e",
+  "host": {
+    "platform": "win32",
+    "release": "10.0.26300",
+    "cpus": 12,
+    "totalMemGb": 31.6
+  },
+  "versions": {
+    "node": "v22.16.0",
+    "mongod": "9.0.4",
+    "zap": "2.17.1",
+    "java": [
+      "openjdk version \"17.0.21.1\" 2026-11-17",
+      "OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)",
+      "OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)"
+    ]
+  },
+  "ports": {
+    "mongo": 27028,
+    "api": 3055,
+    "zapApi": 8095
+  },
+  "isolation": {
+    "mongo": "127.0.0.1:27028 replicaSet=rsZapActiveLab (dbpath efímero)",
+    "database": "phantom_zap_lab_8d3a1b100299",
+    "atlas": false,
+    "realData": false,
+    "replicaSetConfirmed": "rsZapActiveLab",
+    "databaseStatus": {
+      "success": true,
+      "status": {
+        "connected": true,
+        "database": "phantom_zap_lab_8d3a1b100299",
+        "topology": "ReplicaSetWithPrimary",
+        "supportsTransactions": true
+      }
+    }
+  },
+  "phases": {
+    "verify-tree": "2026-12-03T18:58:31.111Z",
+    "mongo-start": "2026-12-03T18:58:31.660Z",
+    "backend-start": "2026-12-03T18:58:32.639Z",
+    "rbac": "2026-12-03T18:58:33.847Z",
+    "seed": "2026-12-03T18:58:34.852Z",
+    "zap-start": "2026-12-03T18:58:36.004Z",
+    "zap-plan": "2026-12-03T18:58:53.407Z",
+    "active-scan": "2026-12-03T18:59:05.568Z",
+    "post-active": "2026-12-03T19:30:10.703Z",
+    "collect": "2026-12-03T19:30:13.720Z",
+    "post-checks": "2026-12-03T19:30:17.844Z",
+    "zap-shutdown": "2026-12-03T19:30:17.873Z",
+    "shutdown": "2026-12-03T19:30:26.476Z"
+  },
+  "problems": [],
+  "warnings": [],
+  "treeVerification": {
+    "commit": "bb18ae60b4bfe13ca28cfaa8b661c58ca121772e",
+    "tree": "d66c2ef1014d5264727d071864b78719acdb593d",
+    "blobs": 168,
+    "mismatches": [],
+    "extraFiles": [],
+    "exact": true
+  },
+  "harnessSha256": "47c89dbf830b73fbc52c5afa2821b5701298edba6df0f9ea58c8dd62c5916aba",
+  "requestPlan": {
+    "total": 71,
+    "byMethod": {
+      "GET": 41,
+      "POST": 16,
+      "PUT": 7,
+      "DELETE": 7
+    },
+    "unplannedRoutes": [
+      "POST /auth/logout",
+      "POST /system/reset-demo"
+    ],
+    "excluded": {
+      "POST /auth/logout": "Revoca el JWT inyectado y dejaría el resto del escaneo sin autenticar.",
+      "POST /system/reset-demo": "Reinicia la base sintética y borra las entidades sembradas durante el escaneo."
+    }
+  },
+  "zapPlanId": "0",
+  "planDurationSec": 1880,
+  "zapNumberOfMessages": "15778",
+  "postScanChecks": {
+    "ready": 200,
+    "authMe": 200,
+    "products": 200,
+    "counts": {
+      "products": 658,
+      "users": 7,
+      "suppliers": 228
+    }
+  },
+  "zapExit": {
+    "code": 0,
+    "signal": null,
+    "at": "2026-12-03T19:30:26.416Z",
+    "phase": "zap-shutdown"
+  },
+  "mongodExit": {
+    "code": 0,
+    "sig": null,
+    "at": "2026-12-03T19:30:27.212Z",
+    "phase": "shutdown"
+  },
+  "finishedAt": "2026-12-03T19:30:27.460Z",
+  "durationSec": 1916,
+  "stability": {
+    "probes": 383,
+    "failedProbes": 0,
+    "failedSample": [],
+    "maxReadyMs": 1249.6,
+    "maxAuthMs": 124.8,
+    "maxRssMb": 332.9,
+    "maxEventLoopMs": 1161.8,
+    "mongodUnexpectedExit": null
+  },
+  "reportsFresh": {
+    "html": true,
+    "json": true
+  },
+  "exit": {
+    "harnessExitCode": 0,
+    "reasons": []
+  }
+}

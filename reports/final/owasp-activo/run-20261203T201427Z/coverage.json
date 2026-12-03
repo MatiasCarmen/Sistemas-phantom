@@ -1,0 +1,1423 @@
+{
+  "inventoryRoutes": 73,
+  "plannedRoutes": 71,
+  "excluded": {
+    "POST /auth/logout": "Revoca el JWT inyectado y dejaría el resto del escaneo sin autenticar.",
+    "POST /system/reset-demo": "Reinicia la base sintética y borra las entidades sembradas durante el escaneo."
+  },
+  "routesReachedByRequestor": 71,
+  "routesActivelyScanned": 71,
+  "routesActivelyScannedByMethod": {
+    "DELETE": 7,
+    "GET": 41,
+    "POST": 16,
+    "PUT": 7
+  },
+  "totalZapRequests": 17976,
+  "totalActiveRequests": 17236,
+  "unmatchedZapRequests": 1217,
+  "unmatchedSample": [
+    "GET /8481255579316486084 -> 404 [null]",
+    "GET /api/6391886433602252821 -> 404 [null]",
+    "GET /api/audit/8935363273461215080 -> 404 [null]",
+    "GET /api/auth/1547749181957582557 -> 404 [null]",
+    "GET /api/bi/9216284801252885312 -> 404 [null]",
+    "GET /api/categories/4879588182548861155 -> 404 [null]",
+    "GET /api/customers/8008055725550931291 -> 404 [null]",
+    "GET /api/dashboard/9027120286156212918 -> 404 [null]",
+    "GET /api/database/4247572794045895319 -> 404 [null]",
+    "GET /api/health/809589954985007507 -> 404 [null]",
+    "GET /api/inventory/6499693732563541755 -> 404 [null]",
+    "GET /api/monitoring/4391830995193038862 -> 404 [null]",
+    "GET /api/purchase-orders/907595790557558592 -> 404 [null]",
+    "GET /api/purchase-orders/oc-1796328870860-398/1685057608309939201 -> 404 [null]",
+    "GET /api/quotes/quote-1796328870775/2519642219253948774 -> 404 [null]",
+    "GET /api/sales/sale-1796328870920-813b3e/8997192167966211525 -> 404 [null]",
+    "GET /api/stock-transfers/955347928549885035 -> 404 [null]",
+    "GET /api/suppliers/4623971400572728302 -> 404 [null]",
+    "GET /api/system/6807472442450919498 -> 404 [null]",
+    "GET /api/uploads/2239657967955335322 -> 404 [null]",
+    "GET /api/users/5658483882867071220 -> 404 [null]",
+    "GET / -> 404 [null]",
+    "GET /api -> 404 [null]",
+    "GET /api/audit -> 404 [null]",
+    "GET /api/auth -> 404 [null]",
+    "GET /api/bi -> 404 [null]",
+    "GET /api/dashboard -> 404 [null]",
+    "GET /api/database -> 404 [null]",
+    "GET /api/inventory -> 404 [null]",
+    "GET /api/monitoring -> 404 [null]"
+  ],
+  "zap5xx": 0,
+  "zap5xxByRoute": {},
+  "zap5xxSample": [],
+  "abortedRequests": 0,
+  "byRule": {
+    "0": {
+      "requests": 86,
+      "routes": 71,
+      "unmatched": 13,
+      "s5xx": 0
+    },
+    "6": {
+      "requests": 1020,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "7": {
+      "requests": 600,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "10045": {
+      "requests": 2,
+      "routes": 0,
+      "unmatched": 2,
+      "s5xx": 0
+    },
+    "10048": {
+      "requests": 120,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "10104": {
+      "requests": 1032,
+      "routes": 71,
+      "unmatched": 156,
+      "s5xx": 0
+    },
+    "20017": {
+      "requests": 62,
+      "routes": 41,
+      "unmatched": 13,
+      "s5xx": 0
+    },
+    "20018": {
+      "requests": 172,
+      "routes": 16,
+      "unmatched": 122,
+      "s5xx": 0
+    },
+    "20019": {
+      "requests": 540,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "30001": {
+      "requests": 60,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "30002": {
+      "requests": 180,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40003": {
+      "requests": 420,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40008": {
+      "requests": 324,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40009": {
+      "requests": 240,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40012": {
+      "requests": 296,
+      "routes": 15,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40014": {
+      "requests": 1517,
+      "routes": 28,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40016": {
+      "requests": 60,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40017": {
+      "requests": 1717,
+      "routes": 71,
+      "unmatched": 13,
+      "s5xx": 0
+    },
+    "40018": {
+      "requests": 1342,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40019": {
+      "requests": 600,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40020": {
+      "requests": 600,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40021": {
+      "requests": 300,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40022": {
+      "requests": 300,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40027": {
+      "requests": 600,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "40028": {
+      "requests": 1,
+      "routes": 0,
+      "unmatched": 1,
+      "s5xx": 0
+    },
+    "40029": {
+      "requests": 24,
+      "routes": 3,
+      "unmatched": 21,
+      "s5xx": 0
+    },
+    "40032": {
+      "requests": 24,
+      "routes": 3,
+      "unmatched": 21,
+      "s5xx": 0
+    },
+    "40034": {
+      "requests": 24,
+      "routes": 3,
+      "unmatched": 21,
+      "s5xx": 0
+    },
+    "40035": {
+      "requests": 52,
+      "routes": 0,
+      "unmatched": 52,
+      "s5xx": 0
+    },
+    "40042": {
+      "requests": 2,
+      "routes": 0,
+      "unmatched": 2,
+      "s5xx": 0
+    },
+    "40045": {
+      "requests": 254,
+      "routes": 57,
+      "unmatched": 148,
+      "s5xx": 0
+    },
+    "40048": {
+      "requests": 1,
+      "routes": 1,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "90017": {
+      "requests": 236,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "90019": {
+      "requests": 480,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "90020": {
+      "requests": 1140,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "90021": {
+      "requests": 180,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "90034": {
+      "requests": 13,
+      "routes": 0,
+      "unmatched": 13,
+      "s5xx": 0
+    },
+    "90035": {
+      "requests": 839,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "90036": {
+      "requests": 720,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "90037": {
+      "requests": 960,
+      "routes": 22,
+      "unmatched": 0,
+      "s5xx": 0
+    },
+    "100043": {
+      "requests": 96,
+      "routes": 41,
+      "unmatched": 39,
+      "s5xx": 0
+    }
+  },
+  "routes": [
+    {
+      "route": "DELETE /categories/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 14,
+      "activeRules": 3,
+      "activeStatuses": {
+        "200": 14
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "DELETE /customers/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 14,
+      "activeRules": 3,
+      "activeStatuses": {
+        "200": 14
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "DELETE /products/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 14,
+      "activeRules": 3,
+      "activeStatuses": {
+        "404": 14
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "DELETE /purchase-orders/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 14,
+      "activeRules": 3,
+      "activeStatuses": {
+        "404": 14
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "DELETE /quotes/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 14,
+      "activeRules": 3,
+      "activeStatuses": {
+        "404": 14
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "DELETE /suppliers/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 14,
+      "activeRules": 3,
+      "activeStatuses": {
+        "200": 14
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "DELETE /users/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 14,
+      "activeRules": 3,
+      "activeStatuses": {
+        "400": 14
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /audit/logs",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 257,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 257
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /auth/me",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/dim_clientes",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/dim_productos",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 54,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 54
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/dim_proveedores",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 35,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 35
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/dim_tiendas",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/fact_cotizaciones",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 54,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 54
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/fact_detalle_orden_compra",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/fact_detalle_venta",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 60,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 60
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/fact_kardex",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 209,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 209
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/fact_ordenes_compra",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/fact_transferencias",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 34,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 34
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /bi/fact_ventas",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 54,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 54
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /categories",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 56,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 56
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /customers",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 19,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 19
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /dashboard/stats",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 141,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 141
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /database/mysql-script",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 145,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 145
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /database/status",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /health",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /health/live",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /health/ready",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /inventory/movements",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 209,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 209
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /monitoring/alerts",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /monitoring/logs",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /monitoring/metrics",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /products",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 56,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 56
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /products/:id",
+      "excluded": null,
+      "requestorHits": 2,
+      "requestorStatuses": {
+        "200": 1,
+        "404": 1
+      },
+      "activeHits": 29,
+      "activeRules": 9,
+      "activeStatuses": {
+        "200": 20,
+        "404": 9
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /purchase-orders",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 19,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 19
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /purchase-orders/suggestions",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 54,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 54
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /quotes",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 82,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 82
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /quotes/:id",
+      "excluded": null,
+      "requestorHits": 45,
+      "requestorStatuses": {
+        "200": 44,
+        "404": 1
+      },
+      "activeHits": 43,
+      "activeRules": 9,
+      "activeStatuses": {
+        "200": 37,
+        "404": 6
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /sales",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 82,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 82
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /sales/:id",
+      "excluded": null,
+      "requestorHits": 45,
+      "requestorStatuses": {
+        "200": 44,
+        "404": 1
+      },
+      "activeHits": 37,
+      "activeRules": 9,
+      "activeStatuses": {
+        "200": 34,
+        "404": 3
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /settings",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 20,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 20
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /stock-transfers/suggestions",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 265,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 265
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /store-stock",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 34,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 34
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /stores",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 17,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 17
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /suppliers",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 37,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 37
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /system/raw-db",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 735,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 735
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /system/sql-export",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 105,
+      "activeRules": 7,
+      "activeStatuses": {
+        "200": 105
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "GET /users",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 19,
+      "activeRules": 6,
+      "activeStatuses": {
+        "200": 19
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /auth/login",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "401": 1
+      },
+      "activeHits": 420,
+      "activeRules": 30,
+      "activeStatuses": {
+        "401": 9,
+        "429": 411
+      },
+      "active5xx": 0,
+      "active401": 9
+    },
+    {
+      "route": "POST /auth/logout",
+      "excluded": "Revoca el JWT inyectado y dejaría el resto del escaneo sin autenticar.",
+      "requestorHits": 0,
+      "requestorStatuses": {},
+      "activeHits": 0,
+      "activeRules": 0,
+      "activeStatuses": {},
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /categories",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 718,
+      "activeRules": 30,
+      "activeStatuses": {
+        "201": 364,
+        "400": 354
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /customers",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 427,
+      "activeRules": 29,
+      "activeStatuses": {
+        "201": 1,
+        "400": 205,
+        "409": 221
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /products",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 1731,
+      "activeRules": 30,
+      "activeStatuses": {
+        "201": 383,
+        "400": 1348
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /products/adjust-stock",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 891,
+      "activeRules": 30,
+      "activeStatuses": {
+        "200": 426,
+        "400": 261,
+        "404": 204
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /purchase-orders",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 842,
+      "activeRules": 29,
+      "activeStatuses": {
+        "201": 30,
+        "400": 611,
+        "422": 201
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /purchase-orders/:id/receive",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 18,
+      "activeRules": 5,
+      "activeStatuses": {
+        "400": 4,
+        "422": 14
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /quotes",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 904,
+      "activeRules": 30,
+      "activeStatuses": {
+        "201": 359,
+        "400": 545
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /quotes/:id/convert-to-sale",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 810,
+      "activeRules": 29,
+      "activeStatuses": {
+        "400": 459,
+        "404": 351
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /sales",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 1359,
+      "activeRules": 30,
+      "activeStatuses": {
+        "201": 369,
+        "400": 990
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /sales/:id/cancel",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 221,
+      "activeRules": 29,
+      "activeStatuses": {
+        "400": 32,
+        "404": 189
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /stock-transfers",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 927,
+      "activeRules": 30,
+      "activeStatuses": {
+        "201": 399,
+        "400": 528
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /stock-transfers/receive",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 420,
+      "activeRules": 29,
+      "activeStatuses": {
+        "400": 4,
+        "404": 416
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /suppliers",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 498,
+      "activeRules": 30,
+      "activeStatuses": {
+        "201": 196,
+        "400": 302
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /system/reset-demo",
+      "excluded": "Reinicia la base sintética y borra las entidades sembradas durante el escaneo.",
+      "requestorHits": 0,
+      "requestorStatuses": {},
+      "activeHits": 0,
+      "activeRules": 0,
+      "activeStatuses": {},
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /uploads/product-image",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 432,
+      "activeRules": 29,
+      "activeStatuses": {
+        "201": 301,
+        "400": 131
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "POST /users",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "201": 1
+      },
+      "activeHits": 1009,
+      "activeRules": 29,
+      "activeStatuses": {
+        "400": 1009
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "PUT /customers/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 215,
+      "activeRules": 26,
+      "activeStatuses": {
+        "200": 189,
+        "400": 26
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "PUT /products/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 416,
+      "activeRules": 26,
+      "activeStatuses": {
+        "200": 192,
+        "400": 224
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "PUT /purchase-orders/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 215,
+      "activeRules": 26,
+      "activeStatuses": {
+        "200": 189,
+        "400": 26
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "PUT /quotes/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 215,
+      "activeRules": 26,
+      "activeStatuses": {
+        "200": 189,
+        "400": 26
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "PUT /settings",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 218,
+      "activeRules": 26,
+      "activeStatuses": {
+        "200": 34,
+        "400": 184
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "PUT /suppliers/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 215,
+      "activeRules": 26,
+      "activeStatuses": {
+        "200": 189,
+        "400": 26
+      },
+      "active5xx": 0,
+      "active401": 0
+    },
+    {
+      "route": "PUT /users/:id",
+      "excluded": null,
+      "requestorHits": 1,
+      "requestorStatuses": {
+        "200": 1
+      },
+      "activeHits": 215,
+      "activeRules": 26,
+      "activeStatuses": {
+        "200": 213,
+        "400": 2
+      },
+      "active5xx": 0,
+      "active401": 0
+    }
+  ]
+}

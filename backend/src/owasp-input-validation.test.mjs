@@ -141,3 +141,155 @@ test('OWASP Regresión: POST/PUT /api/customers y /api/suppliers validan taxId r
   });
   assert.equal(badDni.status, 400);
 });
+
+test('OWASP Regresión: POST/PUT /api/products valida unit y rechaza XSS persistente hacia sql-export sin romper unidades legítimas', async () => {
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` };
+
+  const invalidUnits = [
+    '<script>alert(1);</script>',
+    'UND<script>',
+    "UND' OR '1'='1",
+    'KG 123',
+    'products',
+    'UNIDAD_DEMASIADO_LARGA_PARA_SQL_20',
+    12345,
+  ];
+
+  for (const unit of invalidUnits) {
+    const res = await fetch(`${baseUrl}/products`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        name: 'Producto Prueba Unidad',
+        category: 'Perifericos',
+        costPrice: 10,
+        sellingPrice: 20,
+        stock: 5,
+        unit,
+      }),
+    });
+    assert.equal(res.status, 400, `unit inválido debió ser 400: ${String(unit)}`);
+  }
+
+  const validUnits = ['UND', 'kg', 'MTS', 'CJ', 'PAQ', 'LTS', 'M2', 'PZA'];
+  let lastCreatedId = null;
+  for (const unit of validUnits) {
+    const res = await fetch(`${baseUrl}/products`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        name: `Producto Legítimo (${unit}) - Edición Pro`,
+        category: 'Perifericos',
+        description: 'Cable HDMI 2.1 / Uso profesional, certificado.',
+        costPrice: 10,
+        sellingPrice: 20,
+        stock: 5,
+        unit,
+      }),
+    });
+    assert.equal(res.status, 201, `unit legítimo debió ser 201: ${unit}`);
+    const body = await res.json();
+    assert.equal(body.data.unit, unit.toUpperCase());
+    lastCreatedId = body.data.id;
+  }
+
+  const badPutUnit = await fetch(`${baseUrl}/products/${lastCreatedId}`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ unit: '<script>alert(1);</script>' }),
+  });
+  assert.equal(badPutUnit.status, 400);
+
+  const badPutEmptyUnit = await fetch(`${baseUrl}/products/${lastCreatedId}`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({ unit: '' }),
+  });
+  assert.equal(badPutEmptyUnit.status, 400);
+
+  const sqlExportRes = await fetch(`${baseUrl}/system/sql-export`, { headers });
+  assert.equal(sqlExportRes.status, 200);
+  const sqlBody = await sqlExportRes.text();
+  assert.equal(sqlBody.includes('<script>'), false);
+});
+
+test('OWASP Regresión: categorías, ventas y transferencias rechazan payloads XSS y enums inválidos sin romper datos válidos', async () => {
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken}` };
+  const product = db.getProducts()[0];
+  const customer = db.getCustomers()[0];
+
+  const badCategory = await fetch(`${baseUrl}/categories`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ name: '<script>alert(1);</script>', description: 'Desc', color: '#2563eb' }),
+  });
+  assert.equal(badCategory.status, 400);
+
+  const badCategoryColor = await fetch(`${baseUrl}/categories`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ name: 'Accesorios', description: 'Desc', color: '<script>' }),
+  });
+  assert.equal(badCategoryColor.status, 400);
+
+  const badCategoryColorPath = await fetch(`${baseUrl}/categories`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ name: 'Accesorios', description: 'Desc', color: 'categories' }),
+  });
+  assert.equal(badCategoryColorPath.status, 400);
+
+  const badAdjustType = await fetch(`${baseUrl}/products/adjust-stock`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ productId: product.id, type: '<script>alert(1);</script>', quantity: 1 }),
+  });
+  assert.equal(badAdjustType.status, 400);
+
+  const badTransfer = await fetch(`${baseUrl}/stock-transfers`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ productId: product.id, toStoreId: 'store-01', quantity: 1, notes: '<img src=x onerror=alert(1)>' }),
+  });
+  assert.equal(badTransfer.status, 400);
+
+  const badSaleVoucher = await fetch(`${baseUrl}/sales`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      customerId: customer.id,
+      customerName: customer.name,
+      voucherType: '<script>alert(1);</script>',
+      paymentMethod: 'CASH',
+      items: [{ productId: product.id, quantity: 1 }],
+    }),
+  });
+  assert.equal(badSaleVoucher.status, 400);
+
+  const badSalePayment = await fetch(`${baseUrl}/sales`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      customerId: customer.id,
+      customerName: customer.name,
+      voucherType: 'BOLETA',
+      paymentMethod: '<script>alert(1);</script>',
+      items: [{ productId: product.id, quantity: 1 }],
+    }),
+  });
+  assert.equal(badSalePayment.status, 400);
+
+  const validSale = await fetch(`${baseUrl}/sales`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      customerId: customer.id,
+      customerName: customer.name,
+      voucherType: 'BOLETA',
+      paymentMethod: 'TRANSFER',
+      notes: 'Entrega en tienda - comprobante válido.',
+      items: [{ productId: product.id, quantity: 1 }],
+    }),
+  });
+  assert.equal(validSale.status, 201);
+});

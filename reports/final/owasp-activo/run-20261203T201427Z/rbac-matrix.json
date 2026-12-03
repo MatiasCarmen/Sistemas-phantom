@@ -1,0 +1,618 @@
+{
+  "generatedAt": "2026-12-03T20:14:30.507Z",
+  "totalChecks": 97,
+  "passedChecks": 97,
+  "checks": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "results": {
+        "anonymous": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "results": {
+        "anonymous": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "results": {
+        "anonymous": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/products",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/products",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 201,
+          "expected": 201,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 201,
+          "expected": 201,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/products/prod-1",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/products/nonexistent-rbac",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 404,
+          "expected": 404,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/sales",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/quotes",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/purchase-orders",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 201,
+          "expected": 201,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 201,
+          "expected": 201,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/purchase-orders/nonexistent-rbac",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 404,
+          "expected": 404,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/users",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/audit/logs",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/monitoring/metrics",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/monitoring/alerts",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/monitoring/logs",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/database/mysql-script",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/system/raw-db",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/settings",
+      "results": {
+        "anonymous": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        },
+        "admin": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        },
+        "warehouse": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "cashier": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        },
+        "collaborator": {
+          "actual": 403,
+          "expected": 403,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bi/fact_ventas",
+      "results": {
+        "withoutApiKey": {
+          "actual": 401,
+          "expected": 401,
+          "pass": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/bi/fact_ventas",
+      "results": {
+        "withApiKey": {
+          "actual": 200,
+          "expected": 200,
+          "pass": true
+        }
+      }
+    }
+  ]
+}

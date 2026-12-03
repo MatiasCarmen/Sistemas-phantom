@@ -1,0 +1,241 @@
+env:
+  contexts:
+    - name: PhantomERP-API-Lab
+      urls:
+        - http://127.0.0.1:3055
+      includePaths:
+        - http://127.0.0.1:3055/api/.*
+      excludePaths:
+        - http://127.0.0.1:3055/api/auth/logout
+        - http://127.0.0.1:3055/api/system/reset-demo
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: Inject Admin Bearer JWT
+        url: http://127.0.0.1:3055/api/.*
+        matchType: req_header
+        matchString: Authorization
+        replacementString: Bearer [REDACTED]
+        tokenProcessing: false
+      - description: Inject BI API Key
+        url: http://127.0.0.1:3055/api/bi/.*
+        matchType: req_header
+        matchString: x-api-key
+        replacementString: [REDACTED]
+        tokenProcessing: false
+      - description: Set JSON Content-Type
+        url: http://127.0.0.1:3055/api/.*
+        matchType: req_header
+        matchString: Content-Type
+        replacementString: application/json
+        tokenProcessing: false
+
+  - type: requestor
+    parameters: {}
+    requests:
+      - url: 'http://127.0.0.1:3055/api/health'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/health/live'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/health/ready'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/settings'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/auth/me'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/dashboard/stats'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/products'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/products/prod-1796324314855'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/categories'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/stores'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/store-stock'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/inventory/movements'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/stock-transfers/suggestions'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/purchase-orders'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/purchase-orders/suggestions'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/suppliers'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/customers'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/quotes'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/quotes/quote-1796324315255'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/sales'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/sales/sale-1796324315560-e7617d'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/users'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/audit/logs'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/database/status'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/monitoring/metrics'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/monitoring/alerts'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/monitoring/logs'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/system/raw-db'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/system/sql-export'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/database/mysql-script'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/fact_ventas'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/fact_detalle_venta'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/fact_ordenes_compra'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/fact_detalle_orden_compra'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/fact_transferencias'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/fact_kardex'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/fact_cotizaciones'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/dim_productos'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/dim_clientes'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/dim_proveedores'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/bi/dim_tiendas'
+        method: 'GET'
+      - url: 'http://127.0.0.1:3055/api/auth/login'
+        method: 'POST'
+        data: '{"username":"invalid_zap","password":"wrong"}'
+      - url: 'http://127.0.0.1:3055/api/products'
+        method: 'POST'
+        data: '{"name":"ZAP Created Prod","category":"ZAP","costPrice":12,"sellingPrice":24,"stock":10,"minStock":1,"unit":"UND"}'
+      - url: 'http://127.0.0.1:3055/api/products/adjust-stock'
+        method: 'POST'
+        data: '{"productId":"prod-1796324314855","type":"IN_ADJUSTMENT","quantity":2,"notes":"ZAP adjust"}'
+      - url: 'http://127.0.0.1:3055/api/categories'
+        method: 'POST'
+        data: '{"name":"ZAP Cat Created","description":"Test","color":"green"}'
+      - url: 'http://127.0.0.1:3055/api/suppliers'
+        method: 'POST'
+        data: '{"name":"ZAP Sup Created","taxId":"20888777661"}'
+      - url: 'http://127.0.0.1:3055/api/customers'
+        method: 'POST'
+        data: '{"name":"ZAP Cust Created","taxId":"20888777662"}'
+      - url: 'http://127.0.0.1:3055/api/quotes'
+        method: 'POST'
+        data: '{"customerId":"cust-1796324315039","customerName":"ZAP Customer","items":[{"productId":"prod-1796324314855","quantity":1}]}'
+      - url: 'http://127.0.0.1:3055/api/sales'
+        method: 'POST'
+        data: '{"customerId":"cust-1796324315039","customerName":"ZAP Customer","voucherType":"BOLETA","paymentMethod":"CASH","items":[{"productId":"prod-1796324314855","quantity":1}]}'
+      - url: 'http://127.0.0.1:3055/api/purchase-orders'
+        method: 'POST'
+        data: '{"supplierId":"sup-1796324315146","items":[{"productId":"prod-1796324314855","quantity":2,"unitCost":15}]}'
+      - url: 'http://127.0.0.1:3055/api/stock-transfers'
+        method: 'POST'
+        data: '{"productId":"prod-1796324314855","toStoreId":"store-01","quantity":1,"notes":"ZAP transfer"}'
+      - url: 'http://127.0.0.1:3055/api/stock-transfers/receive'
+        method: 'POST'
+        data: '{"guideNumber":"TRS-00000001","storeId":"store-01"}'
+      - url: 'http://127.0.0.1:3055/api/purchase-orders/oc-1796324315508-176/receive'
+        method: 'POST'
+        data: '{}'
+      - url: 'http://127.0.0.1:3055/api/quotes/quote-1796324315371/convert-to-sale'
+        method: 'POST'
+        data: '{"voucherType":"BOLETA","paymentMethod":"CASH","sellerName":"ZAP","storeId":"store-01"}'
+      - url: 'http://127.0.0.1:3055/api/sales/sale-1796324315628-4b3823/cancel'
+        method: 'POST'
+        data: '{"reason":"ZAP lab cancel"}'
+      - url: 'http://127.0.0.1:3055/api/uploads/product-image'
+        method: 'POST'
+        data: '{"dataUrl":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==","fileName":"zap.png"}'
+      - url: 'http://127.0.0.1:3055/api/users'
+        method: 'POST'
+        data: '{"username":"zaplab.created.mx7x482s","name":"ZAP Lab created","email":"zaplab.created.mx7x482s@example.local","password":"[REDACTED]","role":"collaborator"}'
+      - url: 'http://127.0.0.1:3055/api/products/prod-1796324314855'
+        method: 'PUT'
+        data: '{"name":"ZAP Target Product Updated","sellingPrice":32}'
+      - url: 'http://127.0.0.1:3055/api/suppliers/sup-1796324315146'
+        method: 'PUT'
+        data: '{"notes":"Updated by ZAP"}'
+      - url: 'http://127.0.0.1:3055/api/customers/cust-1796324315039'
+        method: 'PUT'
+        data: '{"notes":"Updated by ZAP"}'
+      - url: 'http://127.0.0.1:3055/api/quotes/quote-1796324315255'
+        method: 'PUT'
+        data: '{"notes":"Updated by ZAP"}'
+      - url: 'http://127.0.0.1:3055/api/purchase-orders/oc-1796324315427-900'
+        method: 'PUT'
+        data: '{"notes":"Updated by ZAP"}'
+      - url: 'http://127.0.0.1:3055/api/settings'
+        method: 'PUT'
+        data: '{"website":"https://phantom-zap.local"}'
+      - url: 'http://127.0.0.1:3055/api/users/usr-b9336a7cf50b8e469656665f8d10165e'
+        method: 'PUT'
+        data: '{"name":"ZAP Lab Updated"}'
+      - url: 'http://127.0.0.1:3055/api/categories/cat-1796324314980'
+        method: 'DELETE'
+      - url: 'http://127.0.0.1:3055/api/purchase-orders/oc-1796324315466-668'
+        method: 'DELETE'
+      - url: 'http://127.0.0.1:3055/api/quotes/quote-1796324315312'
+        method: 'DELETE'
+      - url: 'http://127.0.0.1:3055/api/products/prod-1796324314922'
+        method: 'DELETE'
+      - url: 'http://127.0.0.1:3055/api/suppliers/sup-1796324315195'
+        method: 'DELETE'
+      - url: 'http://127.0.0.1:3055/api/customers/cust-1796324315096'
+        method: 'DELETE'
+      - url: 'http://127.0.0.1:3055/api/users/usr-c9d9328bbf6e2eb3302649ac94b3d342'
+        method: 'DELETE'
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 0
+
+  - type: activeScan
+    parameters:
+      context: PhantomERP-API-Lab
+      maxRuleDurationInMins: 0
+      maxScanDurationInMins: 0
+      threadPerHost: 4
+      injectPluginIdInHeader: true
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: medium
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 0
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: '%USERPROFILE%/Downloads/sistema-de-inventario-cotización-y-ventas/.continuidad/release-candidate/reports/final/owasp-activo/run-20261203T185829Z'
+      reportFile: zap-report.html
+      reportTitle: "OWASP ZAP 2.17.1 - Phantom ERP bb18ae60b4bf (activo + pasivo autenticado)"
+      reportDescription: "Laboratorio aislado: Replica Set MongoDB local y datos sinteticos. Commit evaluado bb18ae60b4bfe13ca28cfaa8b661c58ca121772e."
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: '%USERPROFILE%/Downloads/sistema-de-inventario-cotización-y-ventas/.continuidad/release-candidate/reports/final/owasp-activo/run-20261203T185829Z'
+      reportFile: zap-report.json
+      reportTitle: "OWASP ZAP 2.17.1 - Phantom ERP bb18ae60b4bf (activo + pasivo autenticado)"

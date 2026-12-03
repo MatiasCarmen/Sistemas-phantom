@@ -1,0 +1,704 @@
+[
+  {
+    "ts": "2026-12-03T18:59:05.569Z",
+    "scans": [
+      {
+        "reqCount": "162",
+        "alertCount": "0",
+        "progress": "0",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T18:59:20.604Z",
+    "scans": [
+      {
+        "reqCount": "1084",
+        "alertCount": "0",
+        "progress": "2",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T18:59:48.050Z",
+    "scans": [
+      {
+        "reqCount": "1652",
+        "alertCount": "0",
+        "progress": "3",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T18:59:51.059Z",
+    "scans": [
+      {
+        "reqCount": "1692",
+        "alertCount": "0",
+        "progress": "5",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T18:59:54.109Z",
+    "scans": [
+      {
+        "reqCount": "1751",
+        "alertCount": "0",
+        "progress": "6",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T18:59:57.128Z",
+    "scans": [
+      {
+        "reqCount": "1825",
+        "alertCount": "0",
+        "progress": "10",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:00:00.178Z",
+    "scans": [
+      {
+        "reqCount": "1916",
+        "alertCount": "0",
+        "progress": "11",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:00:03.195Z",
+    "scans": [
+      {
+        "reqCount": "2047",
+        "alertCount": "0",
+        "progress": "13",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:00:36.583Z",
+    "scans": [
+      {
+        "reqCount": "2592",
+        "alertCount": "0",
+        "progress": "14",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:00:39.590Z",
+    "scans": [
+      {
+        "reqCount": "2653",
+        "alertCount": "0",
+        "progress": "15",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:00:51.623Z",
+    "scans": [
+      {
+        "reqCount": "2883",
+        "alertCount": "0",
+        "progress": "17",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:01:03.703Z",
+    "scans": [
+      {
+        "reqCount": "3121",
+        "alertCount": "0",
+        "progress": "19",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:01:09.725Z",
+    "scans": [
+      {
+        "reqCount": "3201",
+        "alertCount": "0",
+        "progress": "21",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:01:12.735Z",
+    "scans": [
+      {
+        "reqCount": "3279",
+        "alertCount": "0",
+        "progress": "22",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:01:15.743Z",
+    "scans": [
+      {
+        "reqCount": "3341",
+        "alertCount": "7",
+        "progress": "23",
+        "newAlertCount": "7",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:01:18.775Z",
+    "scans": [
+      {
+        "reqCount": "3439",
+        "alertCount": "11",
+        "progress": "24",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:02:34.081Z",
+    "scans": [
+      {
+        "reqCount": "4260",
+        "alertCount": "11",
+        "progress": "25",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:03:04.171Z",
+    "scans": [
+      {
+        "reqCount": "4639",
+        "alertCount": "11",
+        "progress": "26",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:04:13.724Z",
+    "scans": [
+      {
+        "reqCount": "5222",
+        "alertCount": "11",
+        "progress": "27",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:04:29.053Z",
+    "scans": [
+      {
+        "reqCount": "5394",
+        "alertCount": "11",
+        "progress": "28",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:05:26.366Z",
+    "scans": [
+      {
+        "reqCount": "5993",
+        "alertCount": "11",
+        "progress": "30",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:05:59.524Z",
+    "scans": [
+      {
+        "reqCount": "6302",
+        "alertCount": "11",
+        "progress": "32",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:06:38.658Z",
+    "scans": [
+      {
+        "reqCount": "6628",
+        "alertCount": "11",
+        "progress": "36",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:07:47.947Z",
+    "scans": [
+      {
+        "reqCount": "7332",
+        "alertCount": "11",
+        "progress": "40",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:07:50.957Z",
+    "scans": [
+      {
+        "reqCount": "7510",
+        "alertCount": "11",
+        "progress": "43",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:08:30.369Z",
+    "scans": [
+      {
+        "reqCount": "7863",
+        "alertCount": "11",
+        "progress": "44",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:08:48.554Z",
+    "scans": [
+      {
+        "reqCount": "8031",
+        "alertCount": "11",
+        "progress": "45",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:12:16.976Z",
+    "scans": [
+      {
+        "reqCount": "9011",
+        "alertCount": "11",
+        "progress": "46",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:12:23.567Z",
+    "scans": [
+      {
+        "reqCount": "9100",
+        "alertCount": "11",
+        "progress": "47",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:12:59.772Z",
+    "scans": [
+      {
+        "reqCount": "9355",
+        "alertCount": "11",
+        "progress": "51",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:13:02.783Z",
+    "scans": [
+      {
+        "reqCount": "9413",
+        "alertCount": "11",
+        "progress": "54",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:14:27.549Z",
+    "scans": [
+      {
+        "reqCount": "9599",
+        "alertCount": "11",
+        "progress": "55",
+        "newAlertCount": "11",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:15:59.514Z",
+    "scans": [
+      {
+        "reqCount": "10226",
+        "alertCount": "13",
+        "progress": "56",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:17:27.857Z",
+    "scans": [
+      {
+        "reqCount": "10629",
+        "alertCount": "14",
+        "progress": "57",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:18:37.351Z",
+    "scans": [
+      {
+        "reqCount": "10997",
+        "alertCount": "14",
+        "progress": "58",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:20:54.416Z",
+    "scans": [
+      {
+        "reqCount": "11574",
+        "alertCount": "14",
+        "progress": "59",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:21:46.213Z",
+    "scans": [
+      {
+        "reqCount": "11927",
+        "alertCount": "14",
+        "progress": "60",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:21:52.271Z",
+    "scans": [
+      {
+        "reqCount": "11988",
+        "alertCount": "14",
+        "progress": "61",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:21:55.306Z",
+    "scans": [
+      {
+        "reqCount": "12045",
+        "alertCount": "14",
+        "progress": "64",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:22:07.422Z",
+    "scans": [
+      {
+        "reqCount": "12123",
+        "alertCount": "14",
+        "progress": "66",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:22:52.776Z",
+    "scans": [
+      {
+        "reqCount": "12322",
+        "alertCount": "14",
+        "progress": "68",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:24:26.390Z",
+    "scans": [
+      {
+        "reqCount": "12699",
+        "alertCount": "14",
+        "progress": "69",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:24:41.452Z",
+    "scans": [
+      {
+        "reqCount": "12773",
+        "alertCount": "14",
+        "progress": "70",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:26:20.998Z",
+    "scans": [
+      {
+        "reqCount": "13073",
+        "alertCount": "14",
+        "progress": "71",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:26:30.115Z",
+    "scans": [
+      {
+        "reqCount": "13092",
+        "alertCount": "14",
+        "progress": "74",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:26:33.122Z",
+    "scans": [
+      {
+        "reqCount": "13280",
+        "alertCount": "14",
+        "progress": "85",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:27:45.797Z",
+    "scans": [
+      {
+        "reqCount": "13502",
+        "alertCount": "14",
+        "progress": "86",
+        "newAlertCount": "12",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:27:48.809Z",
+    "scans": [
+      {
+        "reqCount": "13567",
+        "alertCount": "32",
+        "progress": "90",
+        "newAlertCount": "30",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:28:52.316Z",
+    "scans": [
+      {
+        "reqCount": "13759",
+        "alertCount": "224",
+        "progress": "91",
+        "newAlertCount": "222",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:29:49.589Z",
+    "scans": [
+      {
+        "reqCount": "14459",
+        "alertCount": "697",
+        "progress": "92",
+        "newAlertCount": "697",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:29:58.641Z",
+    "scans": [
+      {
+        "reqCount": "14603",
+        "alertCount": "782",
+        "progress": "93",
+        "newAlertCount": "780",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:30:01.649Z",
+    "scans": [
+      {
+        "reqCount": "14641",
+        "alertCount": "782",
+        "progress": "98",
+        "newAlertCount": "780",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:30:07.686Z",
+    "scans": [
+      {
+        "reqCount": "14740",
+        "alertCount": "782",
+        "progress": "99",
+        "newAlertCount": "780",
+        "id": "0",
+        "state": "RUNNING"
+      }
+    ]
+  },
+  {
+    "ts": "2026-12-03T19:30:10.704Z",
+    "scans": [
+      {
+        "reqCount": "14752",
+        "alertCount": "782",
+        "progress": "100",
+        "newAlertCount": "780",
+        "id": "0",
+        "state": "FINISHED"
+      }
+    ]
+  }
+]

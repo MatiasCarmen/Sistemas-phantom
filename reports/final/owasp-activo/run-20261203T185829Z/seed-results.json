@@ -1,0 +1,110 @@
+[
+  {
+    "name": "product",
+    "method": "POST",
+    "path": "/products",
+    "status": 201
+  },
+  {
+    "name": "productDel",
+    "method": "POST",
+    "path": "/products",
+    "status": 201
+  },
+  {
+    "name": "categoryDel",
+    "method": "POST",
+    "path": "/categories",
+    "status": 201
+  },
+  {
+    "name": "customer",
+    "method": "POST",
+    "path": "/customers",
+    "status": 201
+  },
+  {
+    "name": "customerDel",
+    "method": "POST",
+    "path": "/customers",
+    "status": 201
+  },
+  {
+    "name": "supplier",
+    "method": "POST",
+    "path": "/suppliers",
+    "status": 201
+  },
+  {
+    "name": "supplierDel",
+    "method": "POST",
+    "path": "/suppliers",
+    "status": 201
+  },
+  {
+    "name": "quote",
+    "method": "POST",
+    "path": "/quotes",
+    "status": 201
+  },
+  {
+    "name": "quoteDel",
+    "method": "POST",
+    "path": "/quotes",
+    "status": 201
+  },
+  {
+    "name": "quoteConvert",
+    "method": "POST",
+    "path": "/quotes",
+    "status": 201
+  },
+  {
+    "name": "purchaseOrder",
+    "method": "POST",
+    "path": "/purchase-orders",
+    "status": 201
+  },
+  {
+    "name": "purchaseOrderDel",
+    "method": "POST",
+    "path": "/purchase-orders",
+    "status": 201
+  },
+  {
+    "name": "purchaseOrderReceive",
+    "method": "POST",
+    "path": "/purchase-orders",
+    "status": 201
+  },
+  {
+    "name": "sale",
+    "method": "POST",
+    "path": "/sales",
+    "status": 201
+  },
+  {
+    "name": "saleCancel",
+    "method": "POST",
+    "path": "/sales",
+    "status": 201
+  },
+  {
+    "name": "transfer",
+    "method": "POST",
+    "path": "/stock-transfers",
+    "status": 201
+  },
+  {
+    "name": "userUpdate",
+    "method": "POST",
+    "path": "/users",
+    "status": 201
+  },
+  {
+    "name": "userDelete",
+    "method": "POST",
+    "path": "/users",
+    "status": 201
+  }
+]
