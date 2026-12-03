@@ -1,4 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
+import { logger } from '../monitoring/logger';
+import { getRequestId } from '../monitoring/requestMonitor';
 
 export interface HttpError extends Error {
   statusCode?: number;
@@ -13,7 +15,7 @@ export function notFoundHandler(_req: Request, res: Response): void {
 
 export function errorHandler(
   err: HttpError,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void {
@@ -24,7 +26,26 @@ export function errorHandler(
       ? err.statusCode
       : 500;
   const internalMessage = err.message || 'Error interno del servidor';
-  console.error(`[ERP-Backend Error] ${statusCode}: ${internalMessage}`);
+  const requestId = getRequestId(req);
+  const cleanPath = (req.originalUrl || req.url || '/').split('?')[0];
+
+  if (statusCode >= 500) {
+    logger.error('http.internal_error', {
+      requestId,
+      method: req.method,
+      path: cleanPath,
+      statusCode,
+      message: internalMessage,
+    });
+  } else {
+    logger.warn(isSyntaxError ? 'http.malformed_json' : 'http.client_error', {
+      requestId,
+      method: req.method,
+      path: cleanPath,
+      statusCode,
+      message: isSyntaxError ? 'Cuerpo JSON malformado' : internalMessage,
+    });
+  }
 
   const clientMessage = isSyntaxError
     ? 'Cuerpo JSON malformado'
@@ -35,5 +56,6 @@ export function errorHandler(
   res.status(statusCode).json({
     success: false,
     error: clientMessage,
+    requestId,
   });
 }

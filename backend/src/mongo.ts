@@ -2,6 +2,8 @@ import 'dotenv/config';
 import { MongoClient, type Document } from 'mongodb';
 import type { DatabaseSchema } from './dataStore';
 import type { AuditLogEvent } from './types';
+import { logger } from './monitoring/logger';
+import { recordDatabaseState } from './monitoring/metrics';
 
 let client: MongoClient | undefined;
 let connection: Promise<MongoClient> | undefined;
@@ -22,7 +24,7 @@ function getRequiredMongoUri(): string {
   return uri;
 }
 
-function getConfiguredDatabaseName(): string {
+export function getConfiguredDatabaseName(): string {
   const uri = getRequiredMongoUri();
   let uriDatabase = '';
   try {
@@ -46,6 +48,10 @@ function getMongoClient(): MongoClient {
     });
     client.on('close', () => {
       connected = false;
+      recordDatabaseState(false, null, false);
+      logger.warn('db.mongo.disconnected', {
+        message: 'Conexión con MongoDB cerrada',
+      });
     });
   }
   return client;
@@ -54,15 +60,27 @@ function getMongoClient(): MongoClient {
 async function getMongoDatabase() {
   const mongoClient = getMongoClient();
   if (!connection) {
+    const startNs = process.hrtime.bigint();
     connection = mongoClient
       .connect()
       .then((connectedClient) => {
+        const durationMs = Number(process.hrtime.bigint() - startNs) / 1_000_000;
         connected = true;
+        recordDatabaseState(true, durationMs, false);
+        logger.info('db.mongo.connected', {
+          durationMs,
+          message: 'Conexión establecida con MongoDB',
+          metadata: { database: getConfiguredDatabaseName() },
+        });
         return connectedClient;
       })
       .catch((error) => {
         connected = false;
         connection = undefined;
+        recordDatabaseState(false, null, true);
+        logger.error('db.mongo.connection_error', {
+          message: error instanceof Error ? error.message : String(error),
+        });
         try {
           void mongoClient.close();
         } catch {}
@@ -287,6 +305,27 @@ export function getMongoStatus(): { connected: boolean; database: string } {
     connected,
     database: getConfiguredDatabaseName(),
   };
+}
+
+export async function pingMongoDatabase(): Promise<{ ok: boolean; latencyMs: number | null }> {
+  if (!connected || !client) {
+    recordDatabaseState(false, null, false);
+    return { ok: false, latencyMs: null };
+  }
+  const startNs = process.hrtime.bigint();
+  try {
+    await client.db(getConfiguredDatabaseName()).command({ ping: 1 });
+    const latencyMs = Number((Number(process.hrtime.bigint() - startNs) / 1_000_000).toFixed(2));
+    recordDatabaseState(true, latencyMs, false);
+    return { ok: true, latencyMs };
+  } catch (error) {
+    connected = false;
+    recordDatabaseState(false, null, true);
+    logger.error('db.mongo.ping_failed', {
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return { ok: false, latencyMs: null };
+  }
 }
 
 export async function closeMongoConnection(): Promise<void> {

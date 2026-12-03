@@ -2,6 +2,9 @@ import { Router, type Request, type Response, type NextFunction } from 'express'
 import { timingSafeEqual } from 'crypto';
 import { db } from './dataStore';
 import type { Sale } from './types';
+import { logger } from './monitoring/logger';
+import { recordAccessDenied } from './monitoring/metrics';
+import { getRequestId } from './monitoring/requestMonitor';
 
 const biRouter = Router();
 
@@ -9,8 +12,17 @@ type PrimitiveValue = string | number | boolean | null;
 type FlatRecord = Record<string, PrimitiveValue>;
 
 function verifyBiApiKey(req: Request, res: Response, next: NextFunction): void {
+  const requestId = getRequestId(req);
+  const cleanPath = (req.originalUrl || req.url || '/api/bi').split('?')[0];
   const configuredKey = process.env.BI_API_KEY?.trim();
   if (!configuredKey) {
+    logger.error('system.bi_not_configured', {
+      requestId,
+      method: req.method,
+      path: cleanPath,
+      statusCode: 503,
+      message: 'Servicio BI invocado sin BI_API_KEY configurada',
+    });
     res.status(503).json({
       success: false,
       error: 'Servicio BI no disponible: la variable de entorno BI_API_KEY no está configurada en el servidor.',
@@ -27,6 +39,14 @@ function verifyBiApiKey(req: Request, res: Response, next: NextFunction): void {
     expectedBuffer.length !== providedBuffer.length ||
     !timingSafeEqual(expectedBuffer, providedBuffer)
   ) {
+    recordAccessDenied(requestId, cleanPath, 'bi_api_key');
+    logger.warn('security.bi_access_denied', {
+      requestId,
+      method: req.method,
+      path: cleanPath,
+      statusCode: 401,
+      message: 'Intento de acceso BI con x-api-key inválida o ausente',
+    });
     res.status(401).json({
       success: false,
       error: 'No autorizado: header x-api-key inválido o ausente.',

@@ -1,8 +1,16 @@
 import { Router, Request, Response, type NextFunction } from 'express';
 import { db, TransactionValidationError, type DatabaseSchema } from './dataStore';
 import { buildAuditEvents } from './audit';
-import { getMongoStatus, loadAuditEvents, saveAuditEvents } from './mongo';
+import { getMongoStatus, loadAuditEvents, pingMongoDatabase, saveAuditEvents } from './mongo';
 import { signAuthToken, verifyAuthToken, revokeAuthToken } from './security';
+import { getLoggerConfig, logger, readOperationalLogs, type LogLevel } from './monitoring/logger';
+import {
+  getOperationalMetrics,
+  recordAccessDenied,
+  recordAuthEvent,
+  recordBusinessOperation,
+} from './monitoring/metrics';
+import { getRequestId } from './monitoring/requestMonitor';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -70,9 +78,15 @@ function pickAllowedFields<T extends Record<string, unknown>>(
   return result as Partial<T>;
 }
 
-function handleInternalError(res: Response, context: string, error: unknown): void {
+function handleInternalError(res: Response, context: string, error: unknown, req?: Request): void {
   const message = error instanceof Error ? error.message : String(error);
-  console.error(`[ERP-Routes Error] ${context}: ${message}`);
+  logger.error('http.route.internal_error', {
+    requestId: req ? getRequestId(req) : undefined,
+    method: req?.method,
+    path: req ? (req.originalUrl || req.url).split('?')[0] : undefined,
+    statusCode: 500,
+    message: `${context}: ${message}`,
+  });
   res.status(500).json({ success: false, error: 'Error interno del servidor' });
 }
 
@@ -115,6 +129,17 @@ function requirePermission(permission: Permission) {
       next();
       return;
     }
+    const requestId = getRequestId(req);
+    const cleanPath = (req.originalUrl || req.url).split('?')[0];
+    recordAccessDenied(requestId, cleanPath, permission);
+    logger.warn('security.access_denied', {
+      requestId,
+      method: req.method,
+      path: cleanPath,
+      statusCode: 403,
+      message: `Permiso insuficiente: ${permission}`,
+      metadata: { actorId: user?.id || 'anonymous', actorRole: user?.role || 'none', requiredPermission: permission },
+    });
     res.status(403).json({ success: false, error: `Permiso insuficiente: ${permission}` });
   };
 }
@@ -126,12 +151,35 @@ function requireAnyPermission(...permissions: Permission[]) {
       next();
       return;
     }
+    const requestId = getRequestId(req);
+    const cleanPath = (req.originalUrl || req.url).split('?')[0];
+    recordAccessDenied(requestId, cleanPath, permissions.join('|'));
+    logger.warn('security.access_denied', {
+      requestId,
+      method: req.method,
+      path: cleanPath,
+      statusCode: 403,
+      message: 'Permisos insuficientes para esta operación',
+      metadata: { actorId: user?.id || 'anonymous', actorRole: user?.role || 'none', requiredPermissions: permissions },
+    });
     res.status(403).json({ success: false, error: 'Permisos insuficientes para esta operación' });
   };
 }
 
 function requireAdmin(req: Request, res: Response, next: NextFunction): void {
-  if (getAuthenticatedUser(req)?.role !== 'admin') {
+  const user = getAuthenticatedUser(req);
+  if (user?.role !== 'admin') {
+    const requestId = getRequestId(req);
+    const cleanPath = (req.originalUrl || req.url).split('?')[0];
+    recordAccessDenied(requestId, cleanPath, 'role:admin');
+    logger.warn('security.access_denied', {
+      requestId,
+      method: req.method,
+      path: cleanPath,
+      statusCode: 403,
+      message: 'Acceso administrativo denegado',
+      metadata: { actorId: user?.id || 'anonymous', actorRole: user?.role || 'none', requiredRole: 'admin' },
+    });
     res.status(403).json({ success: false, error: 'Solo los administradores pueden realizar esta acción' });
     return;
   }
@@ -194,12 +242,68 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 router.use('/users', requireAdmin);
 router.use('/system', requireAdmin);
 
-// Health check
-router.get('/health', (req: Request, res: Response) => {
+// Health check operativo (público, sin exponer credenciales ni detalles internos sensibles)
+router.get('/health', async (_req: Request, res: Response) => {
+  const mongoPing = await pingMongoDatabase();
+  const dbStatus = mongoPing.ok ? 'up' : 'down';
+  const memoryRssMb = Number((process.memoryUsage().rss / (1024 * 1024)).toFixed(2));
+  const metrics = getOperationalMetrics(mongoPing.ok);
+
   res.json({
-    status: 'ok',
+    status: mongoPing.ok ? 'ok' : 'degraded',
     message: 'Sistema de Inventario, Cotizaciones y Ventas API RESTful activo',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    uptimeSeconds: metrics.uptimeSeconds,
+    availabilityStatus: metrics.availabilityStatus,
+    checks: {
+      api: 'up',
+      database: dbStatus,
+      databaseLatencyMs: mongoPing.latencyMs,
+    },
+    memoryRssMb,
+  });
+});
+
+// --- MONITOREO OPERATIVO (protegido por RBAC) ---
+router.get('/monitoring/metrics', requirePermission('canManageSettings'), async (_req: Request, res: Response) => {
+  const mongoPing = await pingMongoDatabase();
+  const snapshot = getOperationalMetrics(mongoPing.ok);
+  res.json({ success: true, data: snapshot });
+});
+
+router.get('/monitoring/alerts', requirePermission('canManageSettings'), async (_req: Request, res: Response) => {
+  const mongoPing = await pingMongoDatabase();
+  const snapshot = getOperationalMetrics(mongoPing.ok);
+  res.json({
+    success: true,
+    data: {
+      availabilityStatus: snapshot.availabilityStatus,
+      activeAlerts: snapshot.activeAlerts,
+      thresholds: snapshot.thresholds,
+    },
+  });
+});
+
+router.get('/monitoring/logs', requireAdmin, (req: Request, res: Response) => {
+  const rawLevel = typeof req.query.level === 'string' ? req.query.level.trim().toUpperCase() : undefined;
+  const level: LogLevel | undefined =
+    rawLevel === 'INFO' || rawLevel === 'WARN' || rawLevel === 'ERROR' ? rawLevel : undefined;
+  const event = typeof req.query.event === 'string' ? req.query.event.trim().slice(0, 80) : undefined;
+  const requestId = typeof req.query.requestId === 'string' ? req.query.requestId.trim().slice(0, 64) : undefined;
+  const limit = Number.parseInt(String(req.query.limit || '50'), 10) || 50;
+
+  const logResult = readOperationalLogs({ level, event, requestId, limit });
+  const loggerCfg = getLoggerConfig();
+  res.json({
+    success: true,
+    data: {
+      ...logResult,
+      rotation: {
+        level: loggerCfg.level,
+        maxBytes: loggerCfg.maxBytes,
+        maxFiles: loggerCfg.maxFiles,
+      },
+    },
   });
 });
 
@@ -458,6 +562,15 @@ router.post('/products/adjust-stock', requirePermission('canManageInventory'), (
       return res.status(404).json({ success: false, error: 'Producto no encontrado' });
     }
 
+    recordBusinessOperation('stock_adjusted');
+    logger.info('ops.stock.adjusted', {
+      requestId: getRequestId(req),
+      method: req.method,
+      path: '/api/products/adjust-stock',
+      statusCode: 200,
+      metadata: { productId, locationId: locationId || 'main-warehouse' },
+    });
+
     res.json({ success: true, data: result });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -500,6 +613,14 @@ router.post('/stock-transfers', requirePermission('canManageInventory'), (req: R
     transfers.push(transfer);
   }
   if (transfers.length === 0) return res.status(400).json({ success: false, error: 'Indique al menos un producto y una cantidad válida' });
+  recordBusinessOperation('transfer_created');
+  logger.info('ops.transfer.created', {
+    requestId: getRequestId(req),
+    method: req.method,
+    path: '/api/stock-transfers',
+    statusCode: 201,
+    metadata: { guideNumber, toStoreId: req.body.toStoreId, itemCount: transfers.length },
+  });
   res.status(201).json({ success: true, data: transfers });
 });
 
@@ -585,6 +706,14 @@ router.post('/purchase-orders/:id/receive', requirePermission('canManageInventor
   const receptionItems = Array.isArray(req.body.items) ? req.body.items : undefined;
   const order = db.receivePurchaseOrder(req.params.id, getAuthenticatedUser(req)?.name || 'Usuario Almacén', receptionItems);
   if (!order) return res.status(400).json({ success: false, error: 'La orden ya fue recibida, cancelada o no existe' });
+  recordBusinessOperation('po_received');
+  logger.info('ops.purchase_order.received', {
+    requestId: getRequestId(req),
+    method: req.method,
+    path: `/api/purchase-orders/${req.params.id}/receive`,
+    statusCode: 200,
+    metadata: { orderId: order.id, orderNumber: order.orderNumber },
+  });
   res.json({ success: true, data: order });
 });
 
@@ -915,6 +1044,15 @@ router.post('/quotes/:id/convert-to-sale', requirePermission('canManageQuotes'),
       return res.status(404).json({ success: false, error: 'Cotización no encontrada o no se pudo convertir' });
     }
 
+    recordBusinessOperation('sale_created');
+    logger.info('ops.quote.converted_to_sale', {
+      requestId: getRequestId(req),
+      method: req.method,
+      path: `/api/quotes/${req.params.id}/convert-to-sale`,
+      statusCode: 200,
+      metadata: { quoteId: req.params.id },
+    });
+
     res.json({ success: true, data: result });
   } catch (error: any) {
     if (error instanceof TransactionValidationError) {
@@ -1076,6 +1214,20 @@ router.post('/sales', requirePermission('canManageSales'), (req: Request, res: R
       status: 'COMPLETED'
     });
 
+    recordBusinessOperation('sale_created');
+    logger.info('ops.sale.created', {
+      requestId: getRequestId(req),
+      method: req.method,
+      path: '/api/sales',
+      statusCode: 201,
+      metadata: {
+        saleId: newSale.id,
+        saleNumber: newSale.saleNumber,
+        storeId: newSale.storeId || 'main-warehouse',
+        total: newSale.total,
+      },
+    });
+
     res.status(201).json({ success: true, data: newSale });
   } catch (error: any) {
     if (error instanceof TransactionValidationError) {
@@ -1096,6 +1248,15 @@ router.post('/sales/:id/cancel', requirePermission('canManageSales'), requirePer
     if (!cancelled) {
       return res.status(404).json({ success: false, error: 'Venta no encontrada o ya se encuentra anulada' });
     }
+
+    recordBusinessOperation('sale_cancelled');
+    logger.warn('ops.sale.cancelled', {
+      requestId: getRequestId(req),
+      method: req.method,
+      path: `/api/sales/${req.params.id}/cancel`,
+      statusCode: 200,
+      metadata: { saleId: cancelled.id, saleNumber: cancelled.saleNumber },
+    });
 
     res.json({ success: true, data: cancelled, message: 'Venta anulada y stock devuelto exitosamente al inventario' });
   } catch (error: any) {
@@ -1128,15 +1289,33 @@ router.put('/settings', requirePermission('canManageSettings'), (req: Request, r
 
 // --- AUTHENTICATION & USERS ---
 router.post('/auth/login', (req: Request, res: Response) => {
+  const requestId = getRequestId(req);
   try {
     const { username, password } = req.body ?? {};
     if (typeof username !== 'string' || !username.trim() || username.length > 254 ||
         typeof password !== 'string' || !password || password.length > 1024) {
+      recordAuthEvent('failure', requestId);
+      logger.warn('auth.login.failed', {
+        requestId,
+        method: req.method,
+        path: '/api/auth/login',
+        statusCode: 401,
+        message: 'Formato de credenciales inválido',
+      });
       return res.status(401).json({ success: false, error: 'Credenciales inválidas' });
     }
 
     const authResult = db.authenticateUser(username, password);
     if (authResult.error || !authResult.user) {
+      recordAuthEvent('failure', requestId);
+      logger.warn('auth.login.failed', {
+        requestId,
+        method: req.method,
+        path: '/api/auth/login',
+        statusCode: 401,
+        message: 'Intento de inicio de sesión rechazado',
+        metadata: { usernameAttempt: username.trim().slice(0, 40) },
+      });
       return res.status(401).json({ success: false, error: authResult.error || 'Credenciales inválidas' });
     }
 
@@ -1145,13 +1324,29 @@ router.post('/auth/login', (req: Request, res: Response) => {
       username: authResult.user.username,
       role: authResult.user.role
     });
+    recordAuthEvent('success', requestId);
+    logger.info('auth.login.success', {
+      requestId,
+      method: req.method,
+      path: '/api/auth/login',
+      statusCode: 200,
+      message: 'Inicio de sesión exitoso',
+      metadata: { userId: authResult.user.id, role: authResult.user.role },
+    });
     res.json({
       success: true,
       token,
       user: authResult.user,
       message: `Bienvenido(a), ${authResult.user.name}`
     });
-  } catch {
+  } catch (error) {
+    logger.error('auth.login.error', {
+      requestId,
+      method: req.method,
+      path: '/api/auth/login',
+      statusCode: 503,
+      message: error instanceof Error ? error.message : 'Error interno en login',
+    });
     res.status(503).json({ success: false, error: 'No se pudo iniciar sesión. Intente de nuevo más tarde.' });
   }
 });
@@ -1171,7 +1366,15 @@ router.get('/auth/me', (req: Request, res: Response) => {
 });
 
 router.post('/auth/logout', (req: Request, res: Response) => {
+  const user = getAuthenticatedUser(req);
   revokeAuthToken(req.headers.authorization);
+  logger.info('auth.logout', {
+    requestId: getRequestId(req),
+    method: req.method,
+    path: '/api/auth/logout',
+    statusCode: 200,
+    metadata: { userId: user?.id || 'unknown' },
+  });
   res.json({ success: true, message: 'Sesión cerrada correctamente' });
 });
 
@@ -1187,6 +1390,14 @@ router.get('/users', requirePermission('canManageUsers'), (req: Request, res: Re
 router.post('/users', requirePermission('canManageUsers'), (req: Request, res: Response) => {
   try {
     const newUser = db.addUser(req.body);
+    recordBusinessOperation('user_change');
+    logger.info('ops.user.created', {
+      requestId: getRequestId(req),
+      method: req.method,
+      path: '/api/users',
+      statusCode: 201,
+      metadata: { userId: newUser.id, role: newUser.role },
+    });
 
     res.status(201).json({ success: true, data: newUser, message: 'Usuario colaborador creado con éxito' });
   } catch (error: any) {

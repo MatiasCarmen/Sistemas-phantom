@@ -2,6 +2,8 @@ import 'dotenv/config';
 import { createApp } from './app';
 import { db } from './dataStore';
 import { assertSecurityConfig } from './security';
+import { getConfiguredDatabaseName } from './mongo';
+import { logger } from './monitoring/logger';
 
 async function startServer() {
   assertSecurityConfig();
@@ -11,21 +13,29 @@ async function startServer() {
   const PORT = Number(process.env.PORT || 3000);
 
   const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[ERP-Backend] Sistema de Inventario y Ventas activo en http://localhost:${PORT}`);
-    console.log(`[ERP-Backend] Health check disponible en http://localhost:${PORT}/api/health`);
+    logger.info('system.server.started', {
+      message: 'Servidor Phantom ERP inicializado',
+      metadata: { port: PORT, database: getConfiguredDatabaseName() },
+    });
   });
 
-  const shutdown = () => {
+  const shutdown = (signal: string) => {
+    logger.info('system.server.shutdown', {
+      message: 'Apagado controlado del servidor',
+      metadata: { signal },
+    });
     server.close(() => {
       void db.close();
     });
   };
-  process.once('SIGINT', shutdown);
-  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', () => shutdown('SIGINT'));
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
 }
 
 startServer().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
-  console.error(`[ERP-Backend] Error crítico al iniciar el servidor (MongoDB requerido): ${message}`);
+  logger.error('system.server.startup_error', {
+    message: `Error crítico al iniciar el servidor: ${message}`,
+  });
   process.exit(1);
 });

@@ -3,6 +3,7 @@ import apiRoutes from './routes';
 import biRoutes from './biRoutes';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 import { loginRateLimit } from './loginRateLimit';
+import { requestMonitorMiddleware } from './monitoring/requestMonitor';
 
 export function createApp(): Express {
   const app = express();
@@ -10,6 +11,9 @@ export function createApp(): Express {
 
   // Ocultar firma tecnológica del servidor (OWASP A05 / ZAP 10037)
   app.disable('x-powered-by');
+
+  // Monitoreo operativo HTTP: correlación X-Request-Id, latencia y logs estructurados
+  app.use(requestMonitorMiddleware);
 
   // Cabeceras HTTP de seguridad para todas las respuestas de la API
   app.use((req: Request, res: Response, next: NextFunction) => {
@@ -38,7 +42,8 @@ export function createApp(): Express {
       res.setHeader('Access-Control-Allow-Credentials', 'true');
     }
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-api-key');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-api-key, X-Request-Id');
+    res.setHeader('Access-Control-Expose-Headers', 'X-Request-Id');
 
     if (req.method === 'OPTIONS') {
       res.status(204).end();
